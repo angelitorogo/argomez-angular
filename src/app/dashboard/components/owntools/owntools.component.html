@@ -1,0 +1,168 @@
+<section class="tools-page">
+  <div class="tools-container">
+
+    <!-- HERO -->
+    <section #toolsHero class="tools-hero">
+      <div class="tools-hero__content">
+        <span class="tools-kicker">{{ hero.kicker }}</span>
+
+        <h1 class="tools-title">{{ hero.title }}</h1>
+
+        <p class="tools-intro">
+          {{ hero.intro }}
+        </p>
+      </div>
+      <!-- SAFETY -->
+      <section  class="tools-safety-card">
+        <div class="tools-card__header">
+          <h2>Enfoque de demostración</h2>
+          <span class="tools-chip">Privacidad y seguridad</span>
+        </div>
+
+        <ul class="tools-principles">
+          <li *ngFor="let item of principles; trackBy: trackByText">
+            {{ item }}
+          </li>
+        </ul>
+      </section>
+
+    </section>
+
+    
+
+    <!-- SHOWCASE -->
+    <section #toolsShowcase class="tools-showcase">
+
+      <aside class="tools-rail" aria-label="Navegación de herramientas">
+        <button
+          type="button"
+          class="tools-rail__item"
+          *ngFor="let tool of tools; let i = index; trackBy: trackByTitle"
+          [class.is-active]="activeToolIndex === i"
+          (click)="selectTool(i)"
+        >
+          <span>0{{ i + 1 }}</span>
+          <strong>{{ tool.title }}</strong>
+        </button>
+      </aside>
+
+      <article
+        #toolCase
+        class="tool-case"
+        *ngFor="let tool of tools; let i = index; trackBy: trackByTitle"
+        [class.tool-case--blue]="i === 1"
+        [class.tool-case--purple]="i === 2"
+      >
+        <div class="tool-case__stage">
+
+          <div class="tool-case__ambient"></div>
+
+          <div class="tool-case__meta">
+            <span class="tool-case__number">0{{ i + 1 }}</span>
+
+            <span
+              class="tool-case__status"
+              [class.tool-case__status--mock]="tool.status === 'Demo simulada'"
+              [class.tool-case__status--restricted]="tool.status === 'Acceso restringido'"
+              [class.tool-case__status--private]="tool.status === 'Privado'"
+            >
+              {{ tool.status }}
+            </span>
+          </div>
+
+          <div class="tool-case__image-full">
+            <img [src]="tool.image" [alt]="tool.title" />
+            <div class="tool-case__image-shade"></div>
+            <div class="tool-case__image-grid"></div>
+          </div>
+
+          <div class="tool-case__image">
+            <img [src]="tool.image" [alt]="tool.title" />
+
+            <div class="tool-case__image-shade"></div>
+            <div class="tool-case__image-grid"></div>
+
+            <div class="tool-case__image-caption">
+              <span>{{ tool.status }}</span>
+              <strong>PRIVATE TOOL</strong>
+            </div>
+          </div>
+
+          <div class="tool-case__content">
+            <span class="tool-case__kicker">
+              {{ tool.subtitle }}
+            </span>
+
+            <h2>{{ tool.title }}</h2>
+
+            <p>
+              {{ tool.description }}
+            </p>
+
+            <div class="tool-case__stack">
+              <span *ngFor="let tech of tool.stack | slice: 0 : 5; trackBy: trackByText">
+                {{ tech }}
+              </span>
+
+              <span
+                class="tool-case__stack-more"
+                *ngIf="tool.stack.length > 5"
+              >
+                +{{ tool.stack.length - 5 }}
+              </span>
+            </div>
+
+            <div class="tool-case__actions">
+              <a
+                *ngFor="let link of tool.links"
+                class="tool-btn tool-btn--primary"
+                [routerLink]="link.href"
+              >
+                {{ link.label }}
+                <span>→</span>
+              </a>
+            </div>
+
+            <aside class="tool-case__panel">
+              <div class="tool-case__panel-top">
+                <span>Tool details</span>
+                <strong>Privado</strong>
+              </div>
+
+              <div class="tool-case__panel-section">
+                <h3>Funcionalidades</h3>
+
+                <ul>
+                  <li *ngFor="let item of tool.features; trackBy: trackByText">
+                    {{ item }}
+                  </li>
+                </ul>
+              </div>
+
+              <div class="tool-case__panel-section">
+                <h3>Stack completo</h3>
+
+                <div class="tool-case__panel-stack">
+                  <span *ngFor="let tech of tool.stack; trackBy: trackByText">
+                    {{ tech }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="tool-case__note">
+                <strong>Nota:</strong> {{ tool.note }}
+              </div>
+            </aside>
+          </div>
+
+          <div class="tool-case__progress">
+            <span class="tool-case__progress-fill"></span>
+          </div>
+
+        </div>
+      </article>
+
+    </section>
+
+  </div>
+</section>

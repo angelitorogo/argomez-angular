@@ -1,0 +1,558 @@
+<div #activityRoot class="activity-page">
+  <div class="activity-bg">
+    <span class="activity-bg__orb activity-bg__orb--green"></span>
+    <span class="activity-bg__orb activity-bg__orb--blue"></span>
+    <span class="activity-bg__orb activity-bg__orb--purple"></span>
+    <span class="activity-bg__grid"></span>
+  </div>
+
+  <div class="activity-shell">
+    <section #activityHeader class="activity-hero">
+      <div class="activity-header__content">
+        <span class="activity-kicker">
+          <span></span>
+          System Observatory
+        </span>
+
+        <h1 class="activity-title">Actividad y logs</h1>
+
+        <p class="activity-subtitle">
+          Consulta de eventos, errores y acciones registradas en el sistema.
+        </p>
+
+        <div class="activity-metrics">
+          <span>
+            <strong>{{ meta.total }}</strong>
+            eventos
+          </span>
+
+          <span>
+            <strong>{{ meta.page }}</strong>
+            página actual
+          </span>
+
+          <span>
+            <strong>{{ activeFiltersCount }}</strong>
+            filtros activos
+          </span>
+        </div>
+      </div>
+
+      <div class="activity-header-actions">
+        <button type="button" class="btn btn-primary" (click)="applyFilters()">
+          Buscar
+        </button>
+
+        <button type="button" class="btn btn-primary" (click)="resetFilters()">
+          Actualizar
+        </button>
+
+        <button type="button" class="btn btn-secondary" (click)="resetFilters()">
+          Limpiar
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-secondary"
+          *ngIf="user?.role === 'ADMIN'"
+          (click)="goToActivityMap()"
+        >
+          Mapa de actividad
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-secondary"
+          *ngIf="user?.role === 'ADMIN'"
+          (click)="goToControlCenter()"
+        >
+          Control Center
+        </button>
+
+        <button
+          *ngIf="user?.role === 'ADMIN'"
+          type="button"
+          class="btn btn-secondary btn-export"
+          (click)="exportLogsToExcel()"
+          [disabled]="isExporting || isLoading"
+        >
+          {{ isExporting ? 'Exportando...' : 'Exportar Excel' }}
+        </button>
+
+        <button
+          *ngIf="user?.role === 'ADMIN'"
+          type="button"
+          class="btn btn-danger"
+          (click)="openDeleteAllLogsModal()"
+          [disabled]="deleteAllLogsInProgress || isLoading"
+        >
+          Borrar todos los logs
+        </button>
+      </div>
+    </section>
+
+    <div class="activity-error" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <section class="activity-filters-section">
+      <button
+        type="button"
+        class="mobile-filters-toggle"
+        (click)="toggleMobileFilters()"
+      >
+        <span>
+          {{ isMobileFiltersOpen ? 'Ocultar filtros' : 'Mostrar filtros' }}
+        </span>
+
+        <span class="mobile-filters-toggle__meta" *ngIf="activeFiltersCount > 0">
+          ({{ activeFiltersCount }})
+        </span>
+      </button>
+
+      <div
+        #filtersPanel
+        class="filters-grid"
+        [class.filters-grid--mobile-hidden]="!isMobileFiltersOpen"
+      >
+        <div class="field field--wide">
+          <label>Búsqueda global</label>
+          <input
+            type="text"
+            [(ngModel)]="filters.search"
+            placeholder="evento, servicio, email, path..."
+          />
+        </div>
+
+        <div class="field" *ngIf="user?.role === 'ADMIN'">
+          <label>País</label>
+
+          <app-custom-select
+            [(ngModel)]="selectedCountry"
+            (ngModelChange)="onCountryChange($event)"
+            [options]="countryOptions"
+            [allowEmpty]="true"
+            emptyLabel="Todos"
+            placeholder="Selecciona país"
+          ></app-custom-select>
+        </div>
+
+        <div class="field">
+          <label>Evento</label>
+          <input type="text" [(ngModel)]="filters.eventName" />
+        </div>
+
+        <div class="field">
+          <label>Servicio</label>
+          <input type="text" [(ngModel)]="filters.service" />
+        </div>
+
+        <div class="field">
+          <label>Módulo</label>
+          <input type="text" [(ngModel)]="filters.module" />
+        </div>
+
+        <div class="field">
+          <label>Nivel</label>
+          <app-custom-select
+            [(ngModel)]="filters.level"
+            [options]="levelOptions"
+            [allowEmpty]="true"
+            emptyLabel="Todos"
+            placeholder="Selecciona nivel"
+          ></app-custom-select>
+        </div>
+
+        <div class="field">
+          <label>Estado</label>
+          <app-custom-select
+            [(ngModel)]="filters.status"
+            [options]="statusOptions"
+            [allowEmpty]="true"
+            emptyLabel="Todos"
+            placeholder="Selecciona estado"
+          ></app-custom-select>
+        </div>
+
+        <div class="field">
+          <label>Email usuario</label>
+          <input
+            type="text"
+            [(ngModel)]="filters.userEmail"
+            [disabled]="user?.role != 'ADMIN'"
+          />
+        </div>
+
+        <div class="field">
+          <label>Desde</label>
+          <input type="datetime-local" [(ngModel)]="filters.from" />
+        </div>
+
+        <div class="field">
+          <label>Hasta</label>
+          <input type="datetime-local" [(ngModel)]="filters.to" />
+        </div>
+
+        <div class="field">
+          <label>Ordenar por</label>
+          <app-custom-select
+            [(ngModel)]="filters.sortBy"
+            [options]="sortByOptions"
+            placeholder="Selecciona orden"
+          ></app-custom-select>
+        </div>
+
+        <div class="field">
+          <label>Orden</label>
+          <app-custom-select
+            [(ngModel)]="filters.sortOrder"
+            [options]="sortOrderOptions"
+            placeholder="Selecciona orden"
+          ></app-custom-select>
+        </div>
+
+        <div class="field">
+          <label>Resultados</label>
+          <app-custom-select
+            [(ngModel)]="filters.limit"
+            [options]="limitOptions"
+            placeholder="Selecciona cantidad"
+          ></app-custom-select>
+        </div>
+      </div>
+    </section>
+
+    <section class="results-summary">
+      <span>Total: {{ meta.total }}</span>
+      <span>Página: {{ meta.page }} / {{ meta.lastPage || 1 }}</span>
+      <span>Orden: {{ meta.sortBy }} · {{ meta.sortOrder }}</span>
+    </section>
+
+    <section class="activity-layout">
+      <div #logsPanel class="logs-panel">
+        <div class="logs-loading" *ngIf="isLoading">
+          <span class="logs-loading__dot"></span>
+          Cargando logs...
+        </div>
+
+        <div class="logs-empty" *ngIf="!isLoading && logs.length === 0">
+          No se encontraron resultados.
+        </div>
+
+        <div class="logs-table-wrap" *ngIf="!isLoading && logs.length > 0">
+          <table class="logs-table">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th class="logs-table__actions-col" *ngIf="user?.role === 'ADMIN'"></th>
+                <th *ngIf="user?.role === 'ADMIN'">País</th>
+                <th>Nivel</th>
+                <th>Estado</th>
+                <th>Módulo</th>
+                <th>Servicio</th>
+                <th>Mensaje</th>
+                <th>Email</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr
+                #logRow
+                *ngFor="let log of logs; trackBy: trackByLogId"
+                (click)="selectLog(log)"
+                [class.selected]="selectedLog?.id === log.id"
+              >
+                <td>{{ formatDate(log.createdAt) }}</td>
+
+                <td class="logs-table__actions-cell" *ngIf="user?.role === 'ADMIN'">
+                  <button
+                    *ngIf="user?.role === 'ADMIN'"
+                    type="button"
+                    class="icon-btn icon-btn--danger"
+                    title="Eliminar log"
+                    (click)="openDeleteLogModal(log, $event)"
+                  >
+                    <i class="bi bi-trash3"></i>
+                  </button>
+                </td>
+
+                <td
+                  class="country-cell"
+                  [title]="getCountryDisplay(log.countryCode, log.countryName)"
+                  *ngIf="user?.role === 'ADMIN'"
+                >
+                  <span class="country-chip">
+                    <img
+                      *ngIf="getFlagUrl(log.countryCode) as flagUrl; else localCountryIcon"
+                      class="country-chip__flag-img"
+                      [src]="flagUrl"
+                      [alt]="log.countryCode || 'País'"
+                      loading="lazy"
+                    />
+
+                    <ng-template #localCountryIcon>
+                      <span class="country-chip__flag country-chip__flag--local">🏠</span>
+                    </ng-template>
+
+                    <span class="country-chip__text">
+                      {{ getCountryDisplay(log.countryCode, log.countryName) | truncate:12 }}
+                    </span>
+                  </span>
+                </td>
+
+                <td>
+                  <span class="badge badge-level" [attr.data-level]="log.level">
+                    {{ log.level }}
+                  </span>
+                </td>
+
+                <td>
+                  <span class="badge badge-status" [attr.data-status]="log.status">
+                    {{ log.status }}
+                  </span>
+                </td>
+
+                <td>{{ log.module }}</td>
+                <td>{{ log.service }}</td>
+
+                <td [title]="log.message">
+                  {{ log.message | truncate:16 }}
+                </td>
+
+                <td [title]="log.userEmail">
+                  {{ log.userEmail | truncate:13 }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pagination" *ngIf="!isLoading && meta.lastPage > 1">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="goToPage(filters.page - 1)"
+            [disabled]="filters.page <= 1"
+          >
+            {{isMobile ? '<' : 'Anterior'}}
+          </button>
+
+          <button
+            type="button"
+            class="btn"
+            *ngFor="let page of pages"
+            (click)="page !== '...' ? goToPage(+page) : null"
+            [class.btn-active]="page === filters.page"
+            [disabled]="page === '...'"
+          >
+            {{ page }}
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="goToPage(filters.page + 1)"
+            [disabled]="filters.page >= meta.lastPage"
+          >
+            {{isMobile ? '>' : 'Siguiente'}}
+          </button>
+        </div>
+      </div>
+
+      <div #detailPanel class="detail-panel">
+        <div class="detail-header">
+          <div>
+            <span class="detail-kicker">Inspection</span>
+            <h2 class="detail-title">Detalle del log</h2>
+          </div>
+
+          <button
+            *ngIf="user?.role === 'ADMIN' && selectedLog"
+            type="button"
+            class="icon-btn icon-btn--danger"
+            title="Eliminar log"
+            (click)="openDeleteLogModal(selectedLog)"
+          >
+            <i class="bi bi-trash3"></i>
+          </button>
+        </div>
+
+        <div class="detail-loading" *ngIf="isLoadingDetail">
+          Cargando detalle...
+        </div>
+
+        <div class="detail-empty" *ngIf="!selectedLog && !isLoadingDetail">
+          Selecciona un log para ver su detalle.
+        </div>
+
+        <div #detailContent class="detail-card" *ngIf="selectedLog && !isLoadingDetail">
+          <div class="detail-grid">
+            <div><strong>Fecha:</strong> {{ formatDate(selectedLog.createdAt) }}</div>
+
+            <div *ngIf="user?.role === 'ADMIN'">
+              <strong>Evento:</strong> {{ selectedLog.eventName }}
+            </div>
+
+            <div *ngIf="user?.role === 'ADMIN'">
+              <strong>Servicio:</strong> {{ selectedLog.service }}
+            </div>
+
+            <div *ngIf="user?.role === 'ADMIN'">
+              <strong>App:</strong> {{ selectedLog.appName || '-' }}
+            </div>
+
+            <div>
+              <strong>Módulo:</strong> {{ selectedLog.module || '-' }}
+            </div>
+
+            <div>
+              <strong>Nivel:</strong> {{ selectedLog.level }}
+            </div>
+
+            <div>
+              <strong>Estado:</strong> {{ selectedLog.status }}
+            </div>
+
+            <div *ngIf="user?.role === 'ADMIN'">
+              <strong>Actor:</strong> {{ selectedLog.actorType || '-' }}
+            </div>
+
+            <div>
+              <strong>Email:</strong> {{ selectedLog.userEmail || '-' }}
+            </div>
+
+            <div>
+              <strong>Rol:</strong> {{ selectedLog.userRole || '-' }}
+            </div>
+
+            <div *ngIf="user?.role === 'ADMIN'">
+              <strong>Tipo de entidad:</strong> {{ selectedLog.entityType || '-' }}
+            </div>
+
+            <div *ngIf="user?.role === 'ADMIN'">
+              <strong>IP:</strong> {{ selectedLog.ipAddress || '-' }}
+            </div>
+
+            <div *ngIf="user?.role === 'ADMIN'">
+              <strong>Código país:</strong> {{ selectedLog.countryCode || '-' }}
+            </div>
+
+            <div *ngIf="user?.role === 'ADMIN'">
+              <strong>País:</strong>
+
+              <span class="country-chip">
+                <img
+                  *ngIf="getFlagUrl(selectedLog.countryCode) as flagUrl; else localDetailCountryIcon"
+                  class="country-chip__flag-img"
+                  [src]="flagUrl"
+                  [alt]="selectedLog.countryCode || 'País'"
+                  loading="lazy"
+                />
+
+                <ng-template #localDetailCountryIcon>
+                  <span class="country-chip__flag country-chip__flag--local">🏠</span>
+                </ng-template>
+
+                <span class="country-chip__text country-chip__text--detail">
+                  {{ getCountryDisplay(selectedLog.countryCode, selectedLog.countryName) }}
+                </span>
+              </span>
+            </div>
+
+            <div *ngIf="user?.role === 'ADMIN'">
+              <strong>Origen:</strong> {{ selectedLog.origin || '-' }}
+            </div>
+
+            <div>
+              <strong>Método:</strong> {{ selectedLog.method || '-' }}
+            </div>
+
+            <div *ngIf="user?.role === 'ADMIN'">
+              <strong>Path:</strong> {{ selectedLog.path || '-' }}
+            </div>
+          </div>
+
+          <div class="detail-block">
+            <h3>Mensaje</h3>
+            <pre>{{ selectedLog.message || '-' }}</pre>
+          </div>
+
+          <div class="detail-block">
+            <h3>Error stack</h3>
+            <pre>{{ selectedLog.errorStack || '-' }}</pre>
+          </div>
+
+          <div class="detail-block">
+            <h3>Metadata</h3>
+            <pre>{{ prettyJson(selectedLog.metadata) || '-' }}</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div
+  class="modal-backdrop"
+  *ngIf="confirmDeleteAllOpen"
+  (click)="cancelDeleteAllLogs()"
+>
+  <div class="modal" (click)="$event.stopPropagation()">
+    <h3 class="modal-header">Eliminar todos los logs</h3>
+
+    <p>
+      ¿Seguro que quieres eliminar todos los logs? Esta acción borrará por
+      completo el historial y no se podrá deshacer.
+    </p>
+
+    <div class="modal-footer">
+      <button
+        class="btn-outline track-modal-btn"
+        (click)="confirmDeleteAllLogs()"
+        [disabled]="deleteAllLogsInProgress"
+      >
+        {{ deleteAllLogsInProgress ? 'Eliminando...' : 'Eliminar' }}
+      </button>
+
+      <button
+        class="btn btn--danger track-modal-btn"
+        (click)="cancelDeleteAllLogs()"
+        [disabled]="deleteAllLogsInProgress"
+      >
+        Cancelar
+      </button>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal-backdrop"
+  *ngIf="confirmDeleteLogOpen"
+  (click)="cancelDeleteLog()"
+>
+  <div class="modal" (click)="$event.stopPropagation()">
+    <h3 class="modal-header">Eliminar log</h3>
+
+    <p>
+      ¿Seguro que quieres eliminar este registro del log? Esta acción no se podrá deshacer.
+    </p>
+
+    <div class="modal-footer">
+      <button
+        class="btn-outline track-modal-btn"
+        (click)="confirmDeleteLog()"
+        [disabled]="deleteLogInProgress"
+      >
+        {{ deleteLogInProgress ? 'Eliminando...' : 'Eliminar' }}
+      </button>
+
+      <button
+        class="btn btn--danger track-modal-btn"
+        (click)="cancelDeleteLog()"
+        [disabled]="deleteLogInProgress"
+      >
+        Cancelar
+      </button>
+    </div>
+  </div>
+</div>

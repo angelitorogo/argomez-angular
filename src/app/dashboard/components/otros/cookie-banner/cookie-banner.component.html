@@ -1,0 +1,36 @@
+<div class="cookie-banner" *ngIf="visible">
+  <div class="cookie-banner__content">
+    <div class="cookie-banner__text">
+      <span class="cookie-banner__kicker">Privacidad</span>
+
+      <h3>Tu privacidad en {{ appName }}</h3>
+
+      <p>
+        Usamos cookies propias para que la web funcione correctamente
+        (no se pueden desactivar) y, si nos das tu consentimiento,
+        también cookies funcionales de seguridad y, en el futuro,
+        cookies de analítica para medir el uso del sitio y mejorarlo.
+      </p>
+
+      <p>
+        Si eliges <strong>“Solo esenciales”</strong>, solo utilizaremos las
+        cookies estrictamente necesarias para mantener la sesión, proteger
+        formularios y garantizar el funcionamiento básico de la aplicación.
+      </p>
+    </div>
+
+    <div class="cookie-banner__actions">
+      <button class="cookie-btn cookie-btn--primary" type="button" (click)="acceptAll()">
+        Aceptar todas
+      </button>
+
+      <button class="cookie-btn cookie-btn--secondary" type="button" (click)="acceptEssential()">
+        Solo esenciales
+      </button>
+
+      <button class="cookie-btn cookie-btn--ghost" type="button" routerLink="/dashboard/info-cookies">
+        Configurar
+      </button>
+    </div>
+  </div>
+</div>

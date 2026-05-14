@@ -1,0 +1,212 @@
+<section #registerPage class="register-page">
+  <div class="register-bg-orb register-bg-orb--green"></div>
+  <div class="register-bg-orb register-bg-orb--blue"></div>
+  <div class="register-bg-orb register-bg-orb--purple"></div>
+
+  <div class="register-shell">
+    <section #registerHero class="register-hero">
+      <div class="register-hero__content">
+        <span class="register-kicker">
+          <span></span>
+          Alta de usuario
+        </span>
+
+        <h1 class="register-title">Crear cuenta</h1>
+
+        <p class="register-intro">
+          Crea tu cuenta de Argomez para acceder al panel privado, consultar
+          herramientas protegidas y utilizar funcionalidades reservadas a
+          usuarios registrados.
+        </p>
+
+        <div class="register-meta">
+          <span #registerMeta>Cuenta segura</span>
+          <span #registerMeta>Validación</span>
+          <span #registerMeta>Acceso privado</span>
+        </div>
+      </div>
+
+      <aside #registerSideCard class="register-side-card">
+        <span class="register-side-card__label">ARGOMEZ</span>
+
+        <h2>Alta controlada para el ecosistema privado.</h2>
+
+        <p>
+          El registro crea una identidad de usuario validada para acceder al
+          dashboard y a las áreas protegidas de la plataforma.
+        </p>
+
+        <div class="register-side-card__grid">
+          <div>
+            <strong>01</strong>
+            <span>Datos</span>
+          </div>
+
+          <div>
+            <strong>02</strong>
+            <span>Validación</span>
+          </div>
+
+          <div>
+            <strong>03</strong>
+            <span>Login</span>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="register-content">
+      <article #registerCard class="container-register">
+        <app-brand-identity
+          fontSize="2rem"
+          class="navbar-brand-identity"
+        ></app-brand-identity>
+
+        <div class="register-card-header">
+          <span class="register-card-kicker">Cuenta</span>
+          <h2>Crear acceso</h2>
+        </div>
+
+        <form [formGroup]="formRegister" (ngSubmit)="submit()" autocomplete="off">
+          <div #registerField class="form-group">
+            <label for="fullName">Nombre completo</label>
+
+            <input
+              id="fullName"
+              type="text"
+              formControlName="fullName"
+              name="fullName"
+              placeholder="Tu nombre completo"
+              [class.input-invalid]="isInvalid('fullName', 'required') || isInvalid('fullName', 'minlength')"
+            />
+
+            <p class="field-error" *ngIf="isInvalid('fullName', 'required')">
+              El nombre es obligatorio.
+            </p>
+
+            <p class="field-error" *ngIf="isInvalid('fullName', 'minlength')">
+              El nombre debe tener al menos 3 caracteres.
+            </p>
+          </div>
+
+          <div #registerField class="form-group">
+            <label for="email">Correo electrónico</label>
+
+            <input
+              id="email"
+              type="email"
+              formControlName="email"
+              name="email"
+              placeholder="nombre@correo.com"
+              [class.input-invalid]="isInvalid('email', 'required') || isInvalid('email', 'email')"
+            />
+
+            <p class="field-error" *ngIf="isInvalid('email', 'required')">
+              El correo es obligatorio.
+            </p>
+
+            <p class="field-error" *ngIf="isInvalid('email', 'email')">
+              El correo no es válido.
+            </p>
+          </div>
+
+          <div #registerField class="form-group">
+            <label for="password1">Contraseña</label>
+
+            <input
+              id="password1"
+              type="password"
+              formControlName="password1"
+              name="password1"
+              placeholder="Mínimo 8 caracteres"
+              [class.input-invalid]="isInvalid('password1', 'required') || isInvalid('password1', 'minlength')"
+            />
+
+            <p class="field-error" *ngIf="isInvalid('password1', 'required')">
+              La contraseña es obligatoria.
+            </p>
+
+            <p class="field-error" *ngIf="isInvalid('password1', 'minlength')">
+              Mínimo 8 caracteres.
+            </p>
+          </div>
+
+          <div #registerField class="form-group">
+            <label for="password2">Repite la contraseña</label>
+
+            <input
+              id="password2"
+              type="password"
+              formControlName="password2"
+              name="password2"
+              placeholder="Repite tu contraseña"
+              [class.input-invalid]="isInvalid('password2', 'required') || passMismatch"
+            />
+
+            <p class="field-error" *ngIf="isInvalid('password2', 'required')">
+              La contraseña es obligatoria.
+            </p>
+
+            <p class="field-error" *ngIf="passMismatch">
+              Las contraseñas no coinciden.
+            </p>
+          </div>
+
+          <button type="submit" class="btn register-btn" [disabled]="formRegister.invalid">
+            Crear cuenta
+            <span>→</span>
+          </button>
+
+          <div class="form-text">
+            <p>
+              Si ya tienes una cuenta, inicia sesión
+              <a [routerLink]="['/auth/login']">aquí</a>
+            </p>
+          </div>
+        </form>
+      </article>
+
+      <aside class="register-info-panel">
+        <div class="register-info-card register-info-card--green">
+          <span>01</span>
+          <strong>Identidad de usuario</strong>
+          <p>El registro crea una cuenta para acceder a secciones protegidas.</p>
+        </div>
+
+        <div class="register-info-card register-info-card--blue">
+          <span>02</span>
+          <strong>Validación de datos</strong>
+          <p>El formulario controla email, longitud mínima y coincidencia de contraseñas.</p>
+        </div>
+
+        <div class="register-info-card register-info-card--purple">
+          <span>03</span>
+          <strong>Acceso posterior</strong>
+          <p>Tras crear la cuenta, podrás iniciar sesión desde el panel de acceso.</p>
+        </div>
+      </aside>
+    </section>
+  </div>
+</section>
+
+<div class="modal-backdrop" *ngIf="showErrorModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Ha ocurrido un problema</h2>
+
+      <button type="button" class="close-btn" (click)="closeErrorModal()">
+        &times;
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <p>{{ errorMessage }}</p>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn-modal" (click)="closeErrorModal()">
+        Entendido
+      </button>
+    </div>
+  </div>
+</div>

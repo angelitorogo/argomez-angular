@@ -1,0 +1,332 @@
+<div #camerasPage class="cameras-page">
+  <div class="cameras-bg">
+    <span class="cameras-bg__orb cameras-bg__orb--green"></span>
+    <span class="cameras-bg__orb cameras-bg__orb--blue"></span>
+    <span class="cameras-bg__orb cameras-bg__orb--purple"></span>
+    <span class="cameras-bg__grid"></span>
+  </div>
+
+  <div class="cameras-shell">
+    <section class="cameras-hero">
+      <div #heroContent class="cameras-hero__content">
+        <span class="cameras-kicker">
+          <span></span>
+          ARGOMEZ · Cámaras privadas
+        </span>
+
+        <h1 class="cameras-title">Módulo de cámaras</h1>
+
+        <p class="cameras-subtitle">
+          Panel privado para detectar cámaras conectadas al servidor, seleccionar
+          dispositivos, solicitar snapshots y abrir streams MJPEG de forma controlada.
+        </p>
+
+        <div class="cameras-hero__meta">
+          <span>Hardware privado</span>
+          <span>Snapshot</span>
+          <span>MJPEG Stream</span>
+        </div>
+      </div>
+
+      <aside #heroPanel class="cameras-hero-panel">
+        <span class="cameras-hero-panel__label">Control visual</span>
+
+        <h2>Gestión segura de cámaras del host.</h2>
+
+        <p>
+          La interfaz trabaja sobre un servicio privado protegido por sesión,
+          permisos y recarga controlada del hardware disponible.
+        </p>
+
+        <div class="cameras-hero-panel__grid">
+          <div>
+            <strong>{{ cameras.length }}</strong>
+            <span>Cámaras</span>
+          </div>
+
+          <div>
+            <strong>{{ selectedCamera ? 'ON' : '—' }}</strong>
+            <span>Selección</span>
+          </div>
+
+          <div>
+            <strong>{{ streamUrl ? 'LIVE' : 'OFF' }}</strong>
+            <span>Stream</span>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <div class="cameras-error" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <section #cameraPanel class="camera-panel camera-panel--user" *ngIf="isLoadingUser">
+      <p class="cameras-loading">
+        <span class="cameras-loading__pulse"></span>
+        Cargando usuario autenticado...
+      </p>
+    </section>
+
+    <section #cameraPanel class="camera-panel camera-panel--user" *ngIf="!isLoadingUser && user">
+      <div class="camera-panel__header">
+        <div>
+          <span class="cameras-section-kicker">
+            <span></span>
+            Sesión validada
+          </span>
+
+          <h2>Usuario autenticado en servicio de cámaras</h2>
+        </div>
+
+        <button
+          type="button"
+          class="cameras-reload-btn"
+          (click)="reloadAll()"
+          *ngIf="!accessDenied"
+        >
+          Recargar hardware
+        </button>
+      </div>
+
+      <div class="user-box">
+        <div class="user-avatar" *ngIf="user.image; else initialsBox">
+          <img [src]="userImage" alt="Imagen de usuario" />
+        </div>
+
+        <ng-template #initialsBox>
+          <div class="user-avatar placeholder">
+            {{ user.fullname ? user.fullname.charAt(0) : 'U' }}
+          </div>
+        </ng-template>
+
+        <div class="user-data">
+          <div class="user-data__item">
+            <span class="user-data__label">Email</span>
+            <span class="user-data__value">{{ user.email }}</span>
+          </div>
+
+          <div class="user-data__item">
+            <span class="user-data__label">Nombre</span>
+            <span class="user-data__value">
+              {{ user.fullname || 'Sin nombre' }}
+            </span>
+          </div>
+
+          <div class="user-data__item">
+            <span class="user-data__label">Rol</span>
+            <span class="user-data__value">{{ user.role || 'Sin rol' }}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section #cameraPanel class="camera-panel" *ngIf="!accessDenied">
+      <div class="camera-panel__header">
+        <div>
+          <span class="cameras-section-kicker">
+            <span></span>
+            Hardware detectado
+          </span>
+
+          <h2>Cámaras disponibles</h2>
+        </div>
+
+        <span class="cameras-section-badge">
+          {{ cameras.length }} detectadas
+        </span>
+      </div>
+
+      <p class="cameras-loading" *ngIf="isLoadingCameras">
+        <span class="cameras-loading__pulse"></span>
+        Cargando cámaras...
+      </p>
+
+      <div class="camera-list" *ngIf="!isLoadingCameras && cameras.length > 0">
+        <button
+          #cameraItem
+          type="button"
+          class="camera-item"
+          *ngFor="let camera of cameras"
+          [class.active]="camera.id === selectedCameraId"
+          (click)="selectCamera(camera.id)"
+        >
+          <span class="camera-item__name">{{ camera.name }}</span>
+
+          <span
+            class="camera-status"
+            [ngClass]="getCameraStatusClass(camera)"
+          >
+            {{ getCameraStatusLabel(camera) }}
+          </span>
+        </button>
+      </div>
+
+      <p class="cameras-empty" *ngIf="!isLoadingCameras && cameras.length === 0">
+        No se han detectado cámaras en el servidor.
+      </p>
+    </section>
+
+    <section #cameraPanel class="camera-panel" *ngIf="selectedCamera">
+      <div class="camera-panel__header">
+        <div>
+          <span class="cameras-section-kicker">
+            <span></span>
+            Selección activa
+          </span>
+
+          <h2>Cámara seleccionada</h2>
+        </div>
+
+        <span
+          class="camera-status"
+          [ngClass]="getCameraStatusClass(selectedCamera)"
+        >
+          {{ getCameraStatusLabel(selectedCamera) }}
+        </span>
+      </div>
+
+      <div class="camera-meta-grid">
+        <div class="camera-meta">
+          <span class="camera-meta__label">Nombre</span>
+          <span class="camera-meta__value">{{ selectedCamera.name }}</span>
+        </div>
+
+        <div class="camera-meta">
+          <span class="camera-meta__label">ID</span>
+          <span class="camera-meta__value">{{ selectedCamera.id }}</span>
+        </div>
+
+        <div class="camera-meta">
+          <span class="camera-meta__label">Alternative name</span>
+          <span class="camera-meta__value">
+            {{ selectedCamera.alternativeName || 'No disponible' }}
+          </span>
+        </div>
+
+        <div class="camera-meta">
+          <span class="camera-meta__label">Streams activos</span>
+          <span class="camera-meta__value">
+            {{ selectedCamera.usage.activeStreams }}
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section class="viewer-grid" *ngIf="selectedCamera">
+      <article #viewerCard class="viewer-card">
+        <div class="viewer-card__header">
+          <div>
+            <span class="cameras-section-kicker">
+              <span></span>
+              Captura estática
+            </span>
+
+            <h2 class="viewer-card__title">Snapshot</h2>
+          </div>
+
+          <div class="viewer-card__actions">
+            <button
+              type="button"
+              class="viewer-btn"
+              (click)="loadSnapshot()"
+              [disabled]="
+                isRefreshingSnapshot ||
+                !!streamUrl ||
+                selectedCamera.usage.activeStreams > 0
+              "
+            >
+              {{ isRefreshingSnapshot ? 'Cargando...' : 'Actualizar' }}
+            </button>
+          </div>
+        </div>
+
+        <p class="viewer-hint" *ngIf="selectedCamera.usage.activeStreams > 0 || streamUrl">
+          Detén el stream para poder pedir un snapshot de esta cámara.
+        </p>
+
+        <div class="camera-preview-wrap">
+          <img
+            *ngIf="snapshotUrl"
+            #snapshotImg
+            class="camera-preview"
+            [src]="snapshotUrl"
+            alt="Snapshot de cámara"
+          />
+        </div>
+      </article>
+
+      <article
+        #viewerCard
+        class="viewer-card"
+        [class.viewer-card--expanded]="isStreamExpanded"
+      >
+        <div class="viewer-card__header">
+          <div>
+            <span class="cameras-section-kicker">
+              <span></span>
+              Vídeo en directo
+            </span>
+
+            <h2 class="viewer-card__title">Stream</h2>
+          </div>
+
+          <div class="viewer-card__actions">
+            <button
+              type="button"
+              class="viewer-btn"
+              (click)="startStream()"
+              [disabled]="!!streamUrl || isStartingStream"
+            >
+              {{ isStartingStream ? 'Iniciando...' : 'Iniciar' }}
+            </button>
+
+            <button
+              type="button"
+              class="viewer-btn viewer-btn--danger"
+              (click)="stopStream()"
+              [disabled]="!streamUrl"
+            >
+              Detener
+            </button>
+          </div>
+        </div>
+
+        <div
+          class="camera-preview-wrap camera-preview-wrap--stream"
+          [class.camera-preview-wrap--expanded]="isStreamExpanded"
+        >
+          <button
+            *ngIf="streamUrl"
+            type="button"
+            class="stream-expand-btn"
+            (click)="toggleStreamExpanded()"
+            [attr.aria-label]="
+              isStreamExpanded
+                ? 'Salir de vista ampliada'
+                : 'Ampliar stream'
+            "
+            [title]="isStreamExpanded ? 'Restaurar tamaño' : 'Ampliar'"
+          >
+            <span *ngIf="!isStreamExpanded">⛶</span>
+            <span *ngIf="isStreamExpanded">✕</span>
+          </button>
+
+          <img
+            *ngIf="streamUrl"
+            #streamImg
+            class="camera-preview camera-preview--stream"
+            [src]="streamUrl"
+            alt="Stream MJPEG de cámara"
+          />
+        </div>
+      </article>
+    </section>
+  </div>
+</div>
+
+<div
+  *ngIf="streamUrl && isStreamExpanded"
+  class="camera-preview-overlay"
+  (click)="closeExpandedStream()"
+></div>

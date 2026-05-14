@@ -1,0 +1,250 @@
+<div class="legal-page">
+  <div class="legal-bg">
+    <span class="legal-bg-orb legal-bg-orb--green"></span>
+    <span class="legal-bg-orb legal-bg-orb--blue"></span>
+    <span class="legal-bg-orb legal-bg-orb--purple"></span>
+    <span class="legal-bg-grid"></span>
+    <span class="legal-bg-noise"></span>
+  </div>
+
+  <div class="legal-shell">
+    <aside class="legal-aside" aria-label="Resumen legal">
+      <div class="legal-aside__card">
+        <span class="legal-aside__eyebrow">ARGOMEZ · Legal</span>
+
+        <h2>Uso responsable, privacidad y seguridad.</h2>
+
+        <p>
+          Información clara sobre el uso de la plataforma, tratamiento de datos,
+          cookies técnicas y contacto.
+        </p>
+
+        <div class="legal-aside__meta">
+          <span>Actualizado</span>
+          <strong>{{ lastUpdate }}</strong>
+        </div>
+
+        <div class="legal-aside__chips">
+          <span>Privacidad</span>
+          <span>Cookies</span>
+          <span>Seguridad</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="legal-container">
+      <header class="legal-hero">
+        <div class="legal-hero__glow"></div>
+
+        <span class="legal-kicker">
+          <span></span>
+          Información legal
+        </span>
+
+        <h1 class="legal-title">Términos de uso y privacidad</h1>
+
+        <p class="legal-subtitle">
+          Última actualización: {{ lastUpdate }}
+        </p>
+      </header>
+
+      <div class="legal-content">
+        <section #legalSection id="intro" class="legal-section">
+          <h2>1. Introducción</h2>
+          <p>
+            Bienvenido a <strong>{{ appName }}</strong>. Esta aplicación web tiene como objetivo
+            mostrar información sobre mi perfil técnico, proyectos personales de desarrollo,
+            herramientas propias y formas de contacto profesional.
+          </p>
+          <p>
+            Al utilizar {{ appName }} aceptas estos términos de uso y la política de privacidad
+            que se detalla a continuación. Si no estás de acuerdo con alguna de las condiciones,
+            te recomendamos que no utilices la web.
+          </p>
+        </section>
+
+        <section #legalSection id="uso" class="legal-section">
+          <h2>2. Uso de la plataforma</h2>
+          <p>
+            El acceso a {{ appName }} es de carácter personal y su uso debe realizarse de forma
+            responsable, especialmente en lo relativo a:
+          </p>
+          <ul>
+            <li>No intentar acceder a áreas o funcionalidades restringidas sin autorización.</li>
+            <li>No utilizar la web para actividades ilícitas o que puedan dañar el servicio.</li>
+            <li>No manipular ni interferir en el funcionamiento normal de la aplicación.</li>
+          </ul>
+          <p>
+            Nos reservamos el derecho a limitar, suspender o bloquear el acceso en caso de uso indebido
+            o de comportamientos que comprometan la seguridad de la plataforma.
+          </p>
+        </section>
+
+        <section #legalSection id="cuenta" class="legal-section">
+          <h2>3. Cuenta de usuario</h2>
+          <p>
+            Algunas funcionalidades de {{ appName }} pueden requerir una cuenta de usuario,
+            por ejemplo para acceder a áreas privadas, herramientas protegidas o secciones
+            técnicas restringidas.
+          </p>
+          <ul>
+            <li>
+              Eres responsable de la confidencialidad de tus credenciales de acceso
+              (correo electrónico y contraseña).
+            </li>
+            <li>
+              Si detectas un acceso no autorizado o sospechas que alguien conoce tu contraseña,
+              te recomendamos cambiarla y contactar con nosotros.
+            </li>
+            <li>
+              Puedes solicitar la eliminación de tu cuenta y de los datos asociados si en el
+              futuro la aplicación ofrece esa posibilidad.
+            </li>
+          </ul>
+        </section>
+
+        <section #legalSection id="contenidos" class="legal-section">
+          <h2>4. Contenidos del sitio</h2>
+          <p>
+            {{ appName }} muestra principalmente contenidos propios, incluyendo textos,
+            descripciones, capturas, imágenes, información de proyectos, herramientas técnicas
+            y materiales relacionados con mi perfil profesional y personal.
+          </p>
+          <p>
+            Algunas referencias visuales o tecnológicas pueden incluir nombres comerciales,
+            logotipos, tecnologías o marcas de terceros con fines exclusivamente descriptivos
+            o informativos.
+          </p>
+          <p>
+            Salvo que se indique expresamente lo contrario, los contenidos publicados en
+            {{ appName }} no deben considerarse una oferta comercial ni una prestación de servicio
+            abierta al público, sino una muestra informativa de trabajos, conocimientos y proyectos.
+          </p>
+        </section>
+
+        <section #legalSection id="datos" class="legal-section">
+          <h2>5. Datos personales que tratamos</h2>
+
+          <p>
+            Para el funcionamiento básico de {{ appName }} podemos tratar los siguientes tipos
+            de datos:
+          </p>
+
+          <ul>
+            <li>
+              <strong>Datos de registro:</strong> nombre, correo electrónico y contraseña
+              almacenada de forma cifrada, en caso de que existan cuentas de usuario.
+            </li>
+            <li>
+              <strong>Datos de uso:</strong> información relacionada con el acceso a áreas privadas,
+              interacción con determinadas secciones o uso técnico de la plataforma.
+            </li>
+            <li>
+              <strong>Datos de contacto:</strong> mensajes enviados a través del formulario
+              de contacto, incluyendo nombre, correo electrónico y el contenido del mensaje.
+            </li>
+            <li>
+              <strong>Datos técnicos básicos:</strong> información mínima necesaria para proteger
+              formularios, sesiones y acceso autenticado.
+            </li>
+          </ul>
+
+          <p>
+            Estos datos se utilizan exclusivamente para prestar el servicio, proteger la plataforma,
+            responder consultas, gestionar accesos y mejorar la experiencia general de uso.
+          </p>
+        </section>
+
+        <section #legalSection id="cookies" class="legal-section">
+          <h2>6. Cookies y tecnologías similares</h2>
+
+          <p>
+            {{ appName }} puede utilizar cookies técnicas y, en su caso, tecnologías similares
+            con las siguientes finalidades:
+          </p>
+
+          <ul>
+            <li>Mantener la sesión del usuario iniciada de forma segura.</li>
+            <li>Proteger formularios y peticiones frente a usos abusivos o automatizados.</li>
+            <li>Recordar preferencias relacionadas con la seguridad o el funcionamiento del sitio.</li>
+            <li>Medir de forma agregada el uso de la web, únicamente si en el futuro se activa analítica opcional.</li>
+          </ul>
+
+          <p>
+            Actualmente no utilizamos cookies de publicidad personalizada. En caso de incorporar
+            herramientas de analítica en el futuro, estas quedarán sujetas al consentimiento del usuario
+            mediante el panel de configuración de cookies.
+          </p>
+
+          <p>
+            Podrás configurar el uso de cookies opcionales a través del banner o panel de
+            configuración de cookies que se muestra al acceder a la aplicación.
+          </p>
+        </section>
+
+        <section #legalSection id="contacto" class="legal-section">
+          <h2>7. Formulario de contacto</h2>
+          <p>
+            Cuando utilizas el formulario de contacto, los datos introducidos se utilizan
+            únicamente para responder a tu consulta o solicitud.
+          </p>
+          <p>
+            Para proteger este formulario frente a envíos automatizados o abusivos, pueden
+            utilizarse servicios técnicos de verificación como reCAPTCHA.
+          </p>
+        </section>
+
+        <section #legalSection id="derechos" class="legal-section">
+          <h2>8. Tus derechos sobre los datos</h2>
+          <p>
+            Como usuario puedes ejercer, entre otros, los siguientes derechos:
+          </p>
+          <ul>
+            <li>Acceder a tus datos personales.</li>
+            <li>Rectificar datos inexactos.</li>
+            <li>Solicitar la eliminación de los datos que correspondan.</li>
+            <li>Solicitar información sobre el tratamiento realizado.</li>
+          </ul>
+          <p>
+            Para ejercer estos derechos puedes contactar con nosotros a través del
+            formulario de contacto disponible en la aplicación.
+          </p>
+        </section>
+
+        <section #legalSection id="seguridad" class="legal-section">
+          <h2>9. Seguridad</h2>
+          <p>
+            Adoptamos medidas técnicas y organizativas razonables para proteger tus datos,
+            incluyendo conexiones cifradas HTTPS, almacenamiento seguro de contraseñas,
+            protección frente a CSRF y control de accesos.
+          </p>
+          <p>
+            No obstante, ningún sistema es completamente infalible. En caso de detectar
+            una posible brecha de seguridad, actuaremos con la mayor diligencia posible.
+          </p>
+        </section>
+
+        <section #legalSection id="cambios" class="legal-section">
+          <h2>10. Cambios en estos términos</h2>
+          <p>
+            Podemos actualizar estos términos para adaptarlos a cambios legales, técnicos
+            o funcionales. La fecha de “Última actualización” se modificará en consecuencia.
+          </p>
+        </section>
+
+        <section #legalSection id="contacto-final" class="legal-section">
+          <h2>11. Contacto</h2>
+          <p>
+            Si tienes dudas sobre estos términos o sobre el tratamiento de tus datos,
+            puedes contactar con nosotros mediante el formulario de contacto disponible
+            en la aplicación.
+          </p>
+        </section>
+      </div>
+
+      <footer class="legal-footer">
+        &copy; {{ currentYear }} {{ appName }} · Términos de uso y privacidad
+      </footer>
+    </main>
+  </div>
+</div>

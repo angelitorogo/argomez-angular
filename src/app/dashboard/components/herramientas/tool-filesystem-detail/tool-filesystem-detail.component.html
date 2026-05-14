@@ -1,0 +1,271 @@
+<section #detailPage class="tool-detail-page">
+  <div class="tool-detail-container">
+
+    <!-- HERO -->
+    <section #detailHero class="tool-detail-hero">
+      <div #heroContent class="tool-detail-hero__content">
+        <span class="tool-detail-kicker">
+          <span></span>
+          {{ hero.kicker }}
+        </span>
+
+        <h1 class="tool-detail-title">{{ hero.title }}</h1>
+
+        <p class="tool-detail-intro">
+          {{ hero.intro }}
+        </p>
+
+        <div class="tool-detail-meta">
+          <span class="tool-detail-status tool-detail-status--restricted">
+            {{ hero.status }}
+          </span>
+
+          <span class="tool-detail-status">
+            Demo técnica
+          </span>
+        </div>
+      </div>
+
+      <div #heroPreview class="tool-detail-hero__preview">
+        <div class="tool-detail-hero__ambient"></div>
+
+        <div class="tool-detail-preview-card">
+          <div class="tool-detail-preview-card__top">
+            <span>Camera Service</span>
+            <strong>HERRAMIENTA PRIVADA</strong>
+          </div>
+
+          <img #previewImage [src]="hero.image.src" [alt]="hero.image.alt" />
+
+          <div class="tool-detail-preview-card__caption">
+            <span>{{ hero.status }}</span>
+            <strong>Angular · NestJS · NATS</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESUMEN + STACK -->
+    <section class="tool-detail-grid">
+
+      <article #detailCard class="tool-detail-card tool-detail-card--main">
+        <div class="tool-detail-card__header">
+          <div>
+            <span class="tool-detail-card__eyebrow">Overview</span>
+            <h2>Resumen técnico</h2>
+          </div>
+
+          <span class="tool-detail-chip">Visión general</span>
+        </div>
+
+        <div
+          #detailSection
+          class="tool-detail-section"
+          *ngFor="let section of sections; let i = index; trackBy: trackBySectionTitle"
+          [class.tool-detail-section--blue]="i === 1"
+          [class.tool-detail-section--purple]="i === 2"
+        >
+          <h3>{{ section.title }}</h3>
+
+          <ul>
+            <li *ngFor="let item of section.items; trackBy: trackByText">
+              {{ item }}
+            </li>
+          </ul>
+        </div>
+      </article>
+
+      <article #detailCard class="tool-detail-card tool-detail-card--stack">
+        <div class="tool-detail-card__header">
+          <div>
+            <span class="tool-detail-card__eyebrow">Stack</span>
+            <h2>Tecnologías</h2>
+          </div>
+
+          <span class="tool-detail-chip">Core</span>
+        </div>
+
+        <div class="tool-detail-stack-layout">
+          <div class="tool-detail-stack-main">
+            <span class="tool-detail-stack-kicker">Base técnica</span>
+
+            <h3>Frontend, gateway y microservicio trabajando como una sola pieza.</h3>
+
+            <p>
+              La interfaz no accede directamente al sistema real. Todo pasa por una
+              capa controlada que valida sesión, permisos y contexto antes de llegar
+              al servicio privado de cámaras.
+            </p>
+
+            <div class="tool-detail-tech-grid">
+              <span #techChip *ngFor="let item of stack; trackBy: trackByText">
+                {{ item }}
+              </span>
+            </div>
+          </div>
+
+          <div class="tool-detail-stack-side">
+            <div class="tool-detail-stack-panel tool-detail-stack-panel--green">
+              <span class="tool-detail-stack-panel__label">Frontend</span>
+              <strong>Angular como interfaz segura</strong>
+              <p>Vista pública explicativa, sin exponer cámaras, streams ni identificadores reales.</p>
+            </div>
+
+            <div class="tool-detail-stack-panel tool-detail-stack-panel--blue">
+              <span class="tool-detail-stack-panel__label">Gateway</span>
+              <strong>Control de acceso centralizado</strong>
+              <p>Validación de sesión, permisos, trazabilidad y entrada única hacia servicios internos.</p>
+            </div>
+
+            <div class="tool-detail-stack-panel tool-detail-stack-panel--purple">
+              <span class="tool-detail-stack-panel__label">Microservicio</span>
+              <strong>Capa privada de cámaras</strong>
+              <p>Servicio dedicado para aislar la lógica sensible y mantener el sistema protegido.</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- ARQUITECTURA -->
+    <article #detailCard #architectureCard class="tool-detail-card tool-detail-card--architecture">
+      <div class="tool-detail-card__header">
+        <div>
+          <span class="tool-detail-card__eyebrow">Architecture</span>
+          <h2>Arquitectura</h2>
+        </div>
+
+        <span class="tool-detail-chip">Flujo técnico</span>
+      </div>
+
+      <div class="tool-detail-architecture">
+        <div class="tool-detail-architecture__map">
+
+          <svg class="tool-detail-architecture__connectors" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <defs>
+              <marker
+                id="architectureArrow"
+                markerWidth="8"
+                markerHeight="8"
+                refX="7"
+                refY="4"
+                orient="auto"
+              >
+                <path d="M0,0 L8,4 L0,8 Z"></path>
+              </marker>
+            </defs>
+
+            <path
+              #architectureConnector
+              class="architecture-path architecture-path--one"
+              d="M25 25 C38 25, 38 25, 50 25"
+              transform="translate(12, 0)"
+            ></path>
+
+            <path
+              #architectureConnector
+              class="architecture-path architecture-path--two"
+              d="M62 35 C70 52, 35 48, 25 65"
+            ></path>
+
+            <path
+              #architectureConnector
+              class="architecture-path architecture-path--three"
+              d="M25 65 C38 65, 38 65, 50 65"
+              transform="translate(12, 0)"
+            ></path>
+
+          </svg>
+
+          <div
+            #architectureStep
+            class="tool-detail-architecture-step"
+            *ngFor="let item of architectureFlow; let i = index; trackBy: trackByText"
+            [class.tool-detail-architecture-step--blue]="i === 1"
+            [class.tool-detail-architecture-step--purple]="i === 2"
+            [class.tool-detail-architecture-step--cyan]="i === 3"
+            [class.is-last]="i === architectureFlow.length - 1"
+          >
+            <span class="tool-detail-architecture-step__index">0{{ i + 1 }}</span>
+
+            <strong>{{ item }}</strong>
+
+            <p #architectureMobileText class="tool-detail-architecture-step__mobile-text">
+              {{ architecture[i] }}
+            </p>
+
+            <span
+              #architectureMobileArrow
+              class="tool-detail-architecture-step__mobile-arrow"
+              *ngIf="i < architectureFlow.length - 1"
+            >
+              ↓
+            </span>
+          </div>
+        </div>
+
+        <div class="tool-detail-architecture__content">
+          <span class="tool-detail-architecture__label">Sistema modular privado</span>
+
+          <h3>
+            La interfaz nunca habla directamente con la capa sensible.
+          </h3>
+
+          <ul class="tool-detail-list">
+            <li
+              #architectureListItem
+              *ngFor="let item of architecture; trackBy: trackByText"
+            >
+              {{ item }}
+            </li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <!-- FLUJO -->
+    <article #detailCard #flowCard class="tool-detail-card tool-detail-card--flow">
+      <div class="tool-detail-card__header">
+        <div>
+          <span class="tool-detail-card__eyebrow">Workflow</span>
+          <h2>Flujo de uso</h2>
+        </div>
+
+        <span class="tool-detail-chip">Paso a paso</span>
+      </div>
+
+      <ol class="tool-detail-ordered-list">
+        <li #flowStep *ngFor="let item of flow; let i = index; trackBy: trackByText">
+          <span>0{{ i + 1 }}</span>
+          <p>{{ item }}</p>
+        </li>
+      </ol>
+    </article>
+
+    <!-- GALERÍA -->
+    <article #detailCard class="tool-detail-card tool-detail-card--gallery">
+      <div class="tool-detail-card__header">
+        <div>
+          <span class="tool-detail-card__eyebrow">Screenshots</span>
+          <h2>Capturas</h2>
+        </div>
+
+        <span class="tool-detail-chip">Ejemplos visuales</span>
+      </div>
+
+      <div class="tool-detail-gallery">
+        <figure
+          #galleryItem
+          class="tool-detail-gallery__item"
+          *ngFor="let image of gallery; let i = index; trackBy: trackByImage"
+          [class.tool-detail-gallery__item--wide]="i === 0"
+        >
+          <img [src]="image.src" [alt]="image.alt" />
+          <figcaption>{{ image.alt }}</figcaption>
+        </figure>
+      </div>
+    </article>
+
+  </div>
+</section>

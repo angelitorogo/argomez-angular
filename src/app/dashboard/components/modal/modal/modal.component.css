@@ -1,0 +1,103 @@
+.app-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.app-modal {
+  width: min(100%, 30rem);
+  border-radius: 14px;
+  background: var(--color-surface);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: var(--auth-shadow-strong);
+  color: var(--color-text);
+  overflow: hidden;
+}
+
+.app-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.1rem 0.85rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.app-modal__title {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.app-modal__close {
+  border: none;
+  background: transparent;
+  color: var(--text-muted-color);
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.app-modal__body {
+  padding: 1rem 1.1rem;
+}
+
+.app-modal__body p{
+  font-size: 1.4rem;
+}
+
+.app-modal__message {
+  margin: 0;
+  line-height: 1.45;
+  color: var(--color-text);
+}
+
+.app-modal__input {
+  width: 100%;
+  margin-top: 0.4rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--auth-input-bg);
+  color: var(--color-text);
+  padding: 0.85rem 0.95rem;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.app-modal__input:focus {
+  border-color: rgba(120, 207, 155, 0.45);
+  box-shadow: 0 0 0 3px rgba(120, 207, 155, 0.14);
+}
+
+.app-modal__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  padding: 0 1.1rem 1rem;
+}
+
+.app-modal__btn {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 0.65rem 1rem;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 1.4rem;
+}
+
+.app-modal__btn--secondary {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--color-text);
+}
+
+.app-modal__btn--primary {
+  background: rgba(120, 207, 155, 0.16);
+  color: rgb(214, 248, 226);
+  border-color: rgba(120, 207, 155, 0.34);
+}

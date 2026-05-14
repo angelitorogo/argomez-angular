@@ -1,0 +1,447 @@
+<section class="home-page">
+  <div class="home-container">
+
+    <!-- HERO -->
+    <section class="home-hero">
+      <div #heroBg class="home-hero__bg"></div>
+      <div class="home-hero__content">
+        <div #heroLeft class="home-hero__left hero-animate-left">
+
+          <span class="home-kicker">{{ hero.kicker }}</span>
+
+          <h1 class="home-title">{{ hero.title }}</h1>
+
+          <p class="home-intro">
+            {{ hero.intro }}
+          </p>
+
+          <div class="home-actions">
+            <a
+              *ngFor="let action of hero.actions"
+              class="home-btn"
+              [class.home-btn--primary]="action.variant === 'primary'"
+              [class.home-btn--secondary]="action.variant === 'secondary'"
+              [routerLink]="action.href"
+            >
+              {{ action.label }}
+            </a>
+          </div>
+
+          <ul class="home-hero__highlights">
+            <li *ngFor="let item of heroHighlights; trackBy: trackByText">
+              {{ item}}
+            </li>
+          </ul>
+
+        </div>
+
+        <div class="home-hero__right ">
+          <div class="home-hero__visual">
+            <div #heroRightUp class="home-hero-card home-hero-card--main hero-animate-right-up">
+              <span class="home-mini-chip">Perfil técnico</span>
+              <h3>Sistemas + desarrollo</h3>
+              <p>
+                Infraestructura, backend, frontend, APIs y proyectos propios.
+              </p>
+            </div>
+
+            <div #heroRightDown class="home-hero-card home-hero-card--secondary hero-animate-right-down">
+              <span class="home-mini-chip">Actualidad</span>
+              <h3>Angular · NestJS · Flutter</h3>
+              <p>Aplicando tecnologías modernas en una evolución natural desde IT.</p>
+            </div>
+          </div>
+        </div>
+        
+      </div>
+
+    </section>
+
+    <!-- STATS -->
+    <section #statsSection class="home-stats">
+      <div class="home-stats__bg"></div>
+
+      <div class="home-stats__header">
+        <span>Argomez en números</span>
+        <h2>Una plataforma viva, modular y en crecimiento</h2>
+        <p>
+          Cada bloque representa una parte del ecosistema: desarrollo, servicios,
+          automatización, monitorización y proyectos reales.
+        </p>
+      </div>
+
+      <div class="home-stats__grid">
+        <article
+          #statCard
+          class="home-stat home-stat--green"
+          *ngFor="let item of stats; let i = index"
+          [class.home-stat--blue]="i === 1"
+          [class.home-stat--purple]="i === 2"
+        >
+          <div #statValue class="home-stat__value">{{ item.value }}</div>
+          <div class="home-stat__label">{{ item.label }}</div>
+          <div class="home-stat__dots"></div>
+          <div class="home-stat__shine"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- VISUAL BANNER 1-->
+    <section class="home-visual-banner">
+      <div #visualBannerLeft class="home-visual-banner__left">
+        <div #visualBannerGlow class="home-visual-banner__glow"></div>
+
+        <div #visualBannerContent class="home-visual-banner__content">
+          <span class="home-kicker-banner">
+            {{ visualBanners.first.kicker }}
+          </span>
+
+          <h2>{{ visualBanners.first.title }}</h2>
+
+          <p>{{ visualBanners.first.text }}</p>
+        </div>
+      </div>
+
+      <div #visualBannerRight class="home-visual-banner__right">
+        <div #visualBannerImage class="home-visual-banner__image"></div>
+      </div>
+    </section>
+
+    <!-- QUICK LINKS -->
+    <section #quickSection class="home-card home-card--quick">
+      <div class="home-quick-shell">
+        <div class="home-quick-bg-orb home-quick-bg-orb--green"></div>
+        <div class="home-quick-bg-orb home-quick-bg-orb--blue"></div>
+        <div class="home-quick-bg-orb home-quick-bg-orb--purple"></div>
+
+        <div class="home-quick-header">
+          <div>
+            <span class="home-quick-kicker">
+              <span></span>
+              Explora Argomez
+            </span>
+
+            <h2>Qué encontrarás aquí</h2>
+
+            <p>
+              Todo lo que necesitas para conocer mi trabajo,
+              mis proyectos y las herramientas que uso a diario.
+            </p>
+          </div>
+
+          <span class="home-quick-pill">
+            Acceso rápido
+          </span>
+        </div>
+
+        <div class="home-quick-grid">
+          <a
+            #quickCard
+            class="home-quick-card home-quick-card--green"
+            *ngFor="let item of quickLinks; let i = index; trackBy: trackByTitle"
+            [class.home-quick-card--blue]="i === 1"
+            [class.home-quick-card--purple]="i === 2"
+            [routerLink]="item.href"
+          >
+            <span class="home-quick-card__spotlight"></span>
+
+            <div class="home-quick-card__icon">
+              <span *ngIf="i === 0">♙</span>
+              <span *ngIf="i === 1">▣</span>
+              <span *ngIf="i === 2">&lt;/&gt;</span>
+            </div>
+
+            <span class="home-quick-card__chip">
+              {{ item.chip }}
+            </span>
+
+            <h3>{{ item.title }}</h3>
+
+            <p>{{ item.description }}</p>
+
+            <span class="home-quick-card__link">
+              <ng-container *ngIf="i === 0">Conocer más</ng-container>
+              <ng-container *ngIf="i === 1">Ver proyectos</ng-container>
+              <ng-container *ngIf="i === 2">Explorar herramientas</ng-container>
+              <strong>→</strong>
+            </span>
+
+            <div class="home-quick-card__dots"></div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- IT EXPERIENCE-->
+    <section #experienceSection class="home-card home-card--experience">
+    <div class="home-card__header">
+        <h2>{{ itExperience.title }}</h2>
+        <span class="home-chip">{{ itExperience.chip }}</span>
+    </div>
+
+    <div class="home-experience">
+        <div class="home-experience__intro">
+        <p>
+            {{ itExperience.intro }}
+        </p>
+        </div>
+
+        <div class="home-experience__content">
+        <ul class="home-experience__list">
+            <li #experienceItem *ngFor="let item of itExperience.points; trackBy: trackByPoint">
+            {{ item }}
+            </li>
+        </ul>
+        </div>
+    </div>
+    </section>
+
+    <!-- FEATURED PROJECTS-->
+    <section #projectsSection class="home-card home-card--projects">
+      <div class="home-projects-bg-orb home-projects-bg-orb--green"></div>
+      <div class="home-projects-bg-orb home-projects-bg-orb--blue"></div>
+
+      <div class="home-projects-header">
+        <div>
+          <span class="home-projects-kicker">
+            <span></span>
+            Portfolio seleccionado
+          </span>
+
+          <h2>Proyectos destacados</h2>
+
+          <p>
+            Proyectos propios donde combino backend, frontend, infraestructura,
+            mapas, herramientas y experiencia visual.
+          </p>
+        </div>
+
+        <a class="home-projects-link" [routerLink]="'/dashboard/portfolio'">
+          Ver todos →
+        </a>
+      </div>
+
+      <div class="home-projects-grid">
+        <article
+          #projectCard
+          class="home-project-card"
+          *ngFor="let project of featuredProjects; let i = index; trackBy: trackByTitle"
+          [class.home-project-card--blue]="i === 1"
+          [class.home-project-card--purple]="i === 2"
+        >
+          <div class="home-project-card__inner">
+
+            <!-- FRONT: TEXTO -->
+            <div class="home-project-card__face home-project-card__front">
+              <span class="home-project-card__index">0{{ i + 1 }}</span>
+
+              <span class="home-project-card__status">
+                {{ project.status }}
+              </span>
+
+              <h3>{{ project.title }}</h3>
+
+              <p class="home-project-card__subtitle">
+                {{ project.subtitle }}
+              </p>
+
+              <p class="home-project-card__description">
+                {{ project.description }}
+              </p>
+
+              <span class="home-project-card__hint">
+                Pasar el ratón para ver imagen
+                <strong>↻</strong>
+              </span>
+            </div>
+
+            <!-- BACK: IMAGEN -->
+            <div class="home-project-card__face home-project-card__back">
+              <img [src]="project.image" [alt]="project.title" />
+
+              <div class="home-project-card__back-overlay">
+                <span>{{ project.status }}</span>
+
+                <a class="home-project-card__cta" [routerLink]="project.href" [queryParams]="{ project: project.alias }">
+                  Ver proyecto
+                  <strong>→</strong>
+                </a>
+              </div>
+            </div>
+
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- VISUAL BANNER 2 -->
+    <section #visualBannerSecond class="home-visual-banner-2">
+      <div #visualBannerSecondImage class="home-visual-banner-2__image">
+        <img
+          [src]="visualBanners.second.image"
+          [alt]="visualBanners.second.alt"
+        />
+      </div>
+
+      <div class="home-visual-banner-2__shade"></div>
+      <div class="home-visual-banner-2__grid"></div>
+      <div class="home-visual-banner-2__glow home-visual-banner-2__glow--green"></div>
+      <div class="home-visual-banner-2__glow home-visual-banner-2__glow--blue"></div>
+
+      <div #visualBannerSecondOverlay class="home-visual-banner-2__overlay">
+        <span class="home-kicker-banner">
+          {{ visualBanners.second.kicker }}
+        </span>
+
+        <h2>{{ visualBanners.second.title }}</h2>
+
+        <p>{{ visualBanners.second.text }}</p>
+      </div>
+    </section>
+
+    <!-- TOOLS -->
+    <section #toolsSection class="home-card home-card--tools">
+      <div class="home-tools-orb home-tools-orb--green"></div>
+      
+
+      <div class="home-tools-header">
+        <div>
+          <span class="home-tools-kicker">
+            <span></span>
+            Toolkit personal
+          </span>
+
+          <h2>Herramientas propias</h2>
+
+          <p>
+            Utilidades, paneles y módulos creados para automatizar tareas,
+            visualizar datos y controlar servicios reales.
+          </p>
+        </div>
+
+        <a class="home-tools-link" [routerLink]="'/dashboard/herramientas'">
+          Ver todas →
+        </a>
+      </div>
+
+      <div class="home-tools-grid">
+        <article
+          #toolCard
+          class="home-tool-card home-tool-card--green"
+          *ngFor="let tool of tools; let i = index; trackBy: trackByTitle"
+          [class.home-tool-card--blue]="i % 3 === 1"
+          [class.home-tool-card--purple]="i % 3 === 2"
+        >
+          <div class="home-tool-card__scan"></div>
+
+          <span class="home-tool-card__spotlight"></span>
+
+          <div class="home-tool-card__top">
+            <div>
+              <span class="home-tool-card__number">
+                0{{ i + 1 }}
+              </span>
+
+              <h3>{{ tool.title }}</h3>
+
+              <p class="home-tool-card__subtitle">
+                {{ tool.subtitle }}
+              </p>
+            </div>
+
+            <span
+              class="home-tool-status"
+              [class.home-tool-status--mock]="tool.status === 'Demo simulada'"
+              [class.home-tool-status--restricted]="tool.status === 'Acceso restringido'"
+              [class.home-tool-status--private]="tool.status === 'Privado'"
+            >
+              {{ tool.status }}
+            </span>
+          </div>
+
+          <p class="home-tool-card__description">
+            {{ tool.description }}
+          </p>
+
+          <a class="home-tool-card__cta" [routerLink]="tool.href">
+            Ver detalle
+            <strong>→</strong>
+          </a>
+        </article>
+      </div>
+    </section>
+
+    <!-- STACK -->
+    <section class="home-card home-card--stack">
+      <div class="home-stack-header">
+        <div>
+          <span class="home-stack-kicker">
+            <span></span>
+            Stack técnico
+          </span>
+
+          <h2>Tecnologías y stack</h2>
+
+          <p>
+            Herramientas, frameworks y tecnologías que uso en proyectos reales,
+            tanto en frontend como backend, móvil e infraestructura.
+          </p>
+        </div>
+
+        <span class="home-chip--stack">Trabajo habitual</span>
+      </div>
+
+      <div class="home-stack-3d">
+        <div class="home-stack-3d__scene">
+          <div class="home-stack-3d__ring">
+            <div
+              class="home-tech-card home-tech-card--3d"
+              *ngFor="let item of safeStack; let i = index; trackBy: trackByStack"
+              [style.--i]="i"
+              [style.--total]="safeStack.length"
+              (mouseenter)="setActiveStackText(item.text)"
+              (mouseleave)="clearActiveStackText()"
+            >
+              <div
+                class="home-tech-card__icon"
+                [innerHTML]="item.icon"
+              ></div>
+
+              <span>{{ item.stack }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="home-stack-typewriter"
+        *ngIf="activeStackText"
+      >
+        <span>{{ activeStackText }}</span>
+      </div>
+
+    </section>
+
+    <!-- CTA -->
+    <section class="home-cta">
+      <div class="home-cta__content">
+        <h2>{{ finalCta.title }}</h2>
+        <p>{{ finalCta.description }}</p>
+
+        <div class="home-actions">
+          <a
+            *ngFor="let action of finalCta.actions"
+            class="home-btn"
+            [class.home-btn--primary]="action.variant === 'primary'"
+            [class.home-btn--secondary]="action.variant === 'secondary'"
+            [routerLink]="action.href"
+          >
+            {{ action.label }}
+          </a>
+        </div>
+      </div>
+      <div class="home-tools-orb home-tools-orb--blue"></div>
+    </section>
+          
+  </div>
+</section>

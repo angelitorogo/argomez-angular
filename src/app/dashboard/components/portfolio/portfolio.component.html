@@ -1,0 +1,204 @@
+<section class="portfolio-page">
+  <div class="portfolio-container">
+
+    <!-- HERO -->
+    <section #portfolioHero class="portfolio-hero">
+
+
+      <div class="portfolio-hero__content">
+        <div class="portfolio-hero__eyebrow">
+          <span></span>
+          {{ hero.kicker }}
+        </div>
+
+        <h1 class="portfolio-title">{{ hero.title }}</h1>
+
+        <p class="portfolio-intro">
+          {{ hero.intro }}
+        </p>
+
+        <div class="portfolio-hero__summary">
+          <div class="portfolio-hero-card portfolio-hero-card--green">
+            <div class="portfolio-hero-card__icon">▣</div>
+            <span class="portfolio-hero-card__chip">Portfolio</span>
+
+            <strong>{{ projects.length }} proyectos</strong>
+
+            <span>
+              Selección de aplicaciones personales, webs, herramientas y servicios propios.
+            </span>
+
+            <div class="portfolio-hero-card__dots"></div>
+          </div>
+
+          <div class="portfolio-hero-card portfolio-hero-card--blue">
+            <div class="portfolio-hero-card__icon">⌘</div>
+            <span class="portfolio-hero-card__chip">Full-stack</span>
+
+            <strong>Angular · NestJS</strong>
+
+            <span>
+              Frontend, backend, APIs, microservicios y arquitectura modular.
+            </span>
+
+            <div class="portfolio-hero-card__dots"></div>
+          </div>
+
+          <div class="portfolio-hero-card portfolio-hero-card--purple">
+            <div class="portfolio-hero-card__icon">&lt;/&gt;</div>
+            <span class="portfolio-hero-card__chip">Real</span>
+
+            <strong>Proyectos vivos</strong>
+
+            <span>
+              Apps, webs y plataformas propias desplegadas o en evolución.
+            </span>
+
+            <div class="portfolio-hero-card__dots"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHOWCASE -->
+    <section #portfolioShowcase class="portfolio-showcase">
+
+      <aside class="portfolio-rail" aria-label="Navegación de proyectos">
+        <button
+          type="button"
+          class="portfolio-rail__item"
+          *ngFor="let project of projects; let i = index; trackBy: trackByProject"
+          [class.is-active]="activeProjectIndex === i"
+          (click)="selectProject(i)"
+        >
+          <span>0{{ i + 1 }}</span>
+          <strong>{{ project.alias }}</strong>
+        </button>
+      </aside>
+
+      <article
+        #portfolioCase
+        class="portfolio-case"
+        *ngFor="let project of projects; let i = index; trackBy: trackByProject"
+        [class.portfolio-case--blue]="i === 1"
+        [class.portfolio-case--purple]="i === 2"
+        [class.portfolio-case--amber]="i === 3"
+      >
+        <div #portfolioStage class="portfolio-case__stage">
+
+          <div class="portfolio-case__ambient"></div>
+
+          <div class="portfolio-case__meta">
+            <span class="portfolio-case__number">0{{ i + 1 }}</span>
+
+            <span
+              class="portfolio-case__status"
+              [class.portfolio-case__status--prod]="project.status === 'En producción'"
+              [class.portfolio-case__status--dev]="project.status === 'En desarrollo'"
+              [class.portfolio-case__status--demo]="project.status === 'Demo'"
+              [class.portfolio-case__status--private]="project.status === 'Privado'"
+            >
+              {{ project.status }}
+            </span>
+          </div>
+
+          <div class="portfolio-case__image-full">
+            <img [src]="project.image" [alt]="project.title" />
+            <div class="portfolio-case__image-shade"></div>
+            <div class="portfolio-case__image-grid"></div>
+          </div>
+
+          <div class="portfolio-case__image">
+            <img [src]="project.image" [alt]="project.title" />
+
+            <div class="portfolio-case__image-shade"></div>
+            <div class="portfolio-case__image-grid"></div>
+
+            <div class="portfolio-case__image-caption">
+              <span>{{ project.year }}</span>
+              <strong>{{ project.alias }}</strong>
+            </div>
+          </div>
+
+          <div class="portfolio-case__content">
+            <span class="portfolio-case__kicker">
+              {{ project.subtitle }}
+            </span>
+
+            <h2>{{ project.title }}</h2>
+
+            <p>
+              {{ project.description }}
+            </p>
+
+            <div class="portfolio-case__stack">
+              <span *ngFor="let tech of project.stack | slice: 0 : 5">
+                {{ tech }}
+              </span>
+
+              <span
+                class="portfolio-case__stack-more"
+                *ngIf="project.stack.length > 5"
+              >
+                +{{ project.stack.length - 5 }}
+              </span>
+            </div>
+
+            <div class="portfolio-case__actions">
+              
+
+              <a
+                *ngFor="let link of project.links"
+                class="portfolio-btn portfolio-btn--primary"
+                [href]="link.href"
+                [target]="isExternalLink(link.href) ? '_blank' : null"
+                [rel]="isExternalLink(link.href) ? 'noopener noreferrer' : null"
+                (click)="linkActions(isExternalLink(link.href), project.alias)"
+              >
+                {{ link.label }}
+                <span>→</span>
+              </a>
+            </div>
+
+            <aside class="portfolio-case__panel">
+              <div class="portfolio-case__panel-top">
+                <span>Case details</span>
+                <strong>{{ project.year }}</strong>
+              </div>
+
+              <div class="portfolio-case__panel-section">
+                <h3>Impacto técnico</h3>
+
+                <ul>
+                  <li *ngFor="let item of project.highlights">
+                    {{ item }}
+                  </li>
+                </ul>
+              </div>
+
+              <div class="portfolio-case__panel-section">
+                <h3>Stack completo</h3>
+
+                <div class="portfolio-case__panel-stack">
+                  <span *ngFor="let tech of project.stack">
+                    {{ tech }}
+                  </span>
+                </div>
+              </div>
+            </aside>
+
+          </div>
+
+          
+
+          <div class="portfolio-case__progress">
+            <span class="portfolio-case__progress-fill"></span>
+          </div>
+
+        </div>
+      </article>
+
+    </section>
+
+  </div>
+</section>

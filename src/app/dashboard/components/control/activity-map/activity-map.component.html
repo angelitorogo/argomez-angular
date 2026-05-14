@@ -1,0 +1,131 @@
+<section #activityMapPage class="activity-map-page">
+  <div class="activity-map-bg-orb activity-map-bg-orb--green"></div>
+  <div class="activity-map-bg-orb activity-map-bg-orb--blue"></div>
+  <div class="activity-map-bg-orb activity-map-bg-orb--purple"></div>
+
+  <div class="activity-map-shell">
+    <section #activityHero class="activity-map-hero">
+      <div class="activity-map-hero__content">
+        <span class="activity-map-kicker">
+          <span></span>
+          Geoactividad
+        </span>
+
+        <h1 class="activity-map-title">Mapa de actividad</h1>
+
+        <p class="activity-map-subtitle">
+          Visualización geográfica de las visitas registradas por país.
+        </p>
+
+        <div class="activity-map-actions">
+          <button type="button" class="btn btn-secondary" (click)="goBack()">
+            Volver a logs
+          </button>
+
+          <button
+            type="button"
+            class="btn"
+            (click)="loadMapData()"
+            [disabled]="isLoading"
+          >
+            {{ isLoading ? 'Cargando...' : 'Actualizar mapa' }}
+          </button>
+        </div>
+      </div>
+
+      <aside #activityStats class="activity-map-stats">
+        <div #activityStat class="stat-card stat-card--green">
+          <span class="stat-card__label">Países únicos</span>
+          <strong class="stat-card__value">{{ totalCountries }}</strong>
+        </div>
+
+        <div #activityStat class="stat-card stat-card--blue">
+          <span class="stat-card__label">Visitas geolocalizadas</span>
+          <strong class="stat-card__value">{{ totalVisits }}</strong>
+        </div>
+
+        <div #activityStat class="stat-card stat-card--purple">
+          <span class="stat-card__label">Top país</span>
+          <strong class="stat-card__value">
+            {{ topCountry?.countryName || '-' }}
+          </strong>
+        </div>
+      </aside>
+    </section>
+
+    <div class="activity-map-error" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <section #activityContent class="activity-map-layout">
+      <article class="activity-map-panel">
+        <div class="activity-map-loading" *ngIf="isLoading">
+          Cargando mapa...
+        </div>
+
+        <div class="map-style-switcher">
+          <button
+            type="button"
+            class="map-style-btn"
+            [class.map-style-btn--active]="activeMapStyle === 'normal'"
+            (click)="setMapStyle('normal')"
+          >
+            🌍 Normal
+          </button>
+
+          <button
+            type="button"
+            class="map-style-btn"
+            [class.map-style-btn--active]="activeMapStyle === 'satellite'"
+            (click)="setMapStyle('satellite')"
+          >
+            🛰️ Satélite
+          </button>
+        </div>
+
+        <div id="activity-map" class="activity-map-canvas"></div>
+      </article>
+
+      <aside class="activity-map-sidebar">
+        <div class="activity-map-sidebar__header">
+          <span>Ranking</span>
+          <h2>Países</h2>
+        </div>
+
+        <div class="activity-map-empty" *ngIf="!isLoading && mapData.length === 0">
+          No hay datos geolocalizados para mostrar.
+        </div>
+
+        <div
+          #countryRank
+          class="country-rank"
+          *ngFor="let item of mapData"
+          (click)="focusCountry(item)"
+        >
+          <div class="country-rank__left">
+            <img
+              *ngIf="getFlagUrl(item.countryCode) as flagUrl; else localCountryFlag"
+              class="country-rank__flag"
+              [src]="flagUrl"
+              [alt]="item.countryCode"
+              loading="lazy"
+            />
+
+            <ng-template #localCountryFlag>
+              <span class="country-rank__local">🏠</span>
+            </ng-template>
+
+            <div class="country-rank__info">
+              <strong>{{ item.countryName }}</strong>
+              <span>{{ item.countryCode }}</span>
+            </div>
+          </div>
+
+          <div class="country-rank__count">
+            {{ item.count }}
+          </div>
+        </div>
+      </aside>
+    </section>
+  </div>
+</section>

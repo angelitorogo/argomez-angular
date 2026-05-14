@@ -1,0 +1,514 @@
+<div #fsPage class="fs-page">
+  <div class="fs-bg">
+    <span class="fs-bg__orb fs-bg__orb--green"></span>
+    <span class="fs-bg__orb fs-bg__orb--blue"></span>
+    <span class="fs-bg__orb fs-bg__orb--purple"></span>
+    <span class="fs-bg__grid"></span>
+  </div>
+
+  <div class="fs-shell">
+    <section class="fs-hero">
+      <div #heroContent class="fs-hero__content">
+        <span class="fs-kicker">
+          <span></span>
+          ARGOMEZ · Filesystem privado
+        </span>
+
+        <h1 class="fs-title">Sistema de archivos</h1>
+
+        <p class="fs-subtitle">
+          Explorador privado para navegar por directorios autorizados, subir
+          archivos, crear carpetas, descargar contenido y previsualizar ficheros
+          desde una interfaz controlada.
+        </p>
+
+        <div class="fs-hero__meta">
+          <span>Explorador seguro</span>
+          <span>Preview</span>
+          <span>Upload</span>
+        </div>
+      </div>
+
+      <aside #heroPanel class="fs-hero-panel">
+        <span class="fs-hero-panel__label">Gestión privada</span>
+
+        <h2>Control visual del contenido autorizado.</h2>
+
+        <p>
+          Las acciones pasan por el backend privado, manteniendo trazabilidad,
+          control de permisos y navegación segura sobre rutas permitidas.
+        </p>
+
+        <div class="fs-hero-panel__grid">
+          <div>
+            <strong>{{ data?.items?.length ?? 0 }}</strong>
+            <span>Elementos</span>
+          </div>
+
+          <div>
+            <strong>{{ selectedItem ? 'ON' : '—' }}</strong>
+            <span>Preview</span>
+          </div>
+
+          <div>
+            <strong>{{ uploading ? uploadProgress + '%' : 'OK' }}</strong>
+            <span>Upload</span>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section #fsPanel class="fs-panel fs-panel--header">
+      <div class="fs-panel__header">
+        <div>
+          <span class="fs-section-kicker">
+            <span></span>
+            Navegación actual
+          </span>
+
+          <h2>Contenido del directorio</h2>
+
+          <p class="fs-current-path" *ngIf="data">
+            Ubicación actual: {{ data.currentName }}
+          </p>
+        </div>
+
+        <div class="fs-header__actions">
+          <input
+            #fileInput
+            type="file"
+            hidden
+            (change)="onFileSelected($event)"
+          />
+
+          <button
+            type="button"
+            class="fs-btn fs-btn--secondary fs-btn--header"
+            (click)="goToParent()"
+            [disabled]="!data || data.isRoot || loading"
+            *ngIf="authorize"
+          >
+            <span class="fs-btn__icon" aria-hidden="true">↩</span>
+            <span>Subir</span>
+          </button>
+
+          <button
+            type="button"
+            class="fs-btn fs-btn--create fs-btn--header"
+            (click)="createFolder()"
+            [disabled]="loading || !authorize"
+            *ngIf="authorize"
+          >
+            <span class="fs-btn__icon" aria-hidden="true">📁</span>
+            <span>Nueva carpeta</span>
+          </button>
+
+          <button
+            type="button"
+            class="fs-btn fs-btn--upload fs-btn--header"
+            (click)="openUploadDialog()"
+            [disabled]="loading || !authorize"
+            *ngIf="authorize"
+          >
+            <span class="fs-btn__icon" aria-hidden="true">⤴</span>
+            <span>Subir archivo</span>
+          </button>
+
+          <button
+            type="button"
+            class="fs-btn fs-btn--refresh fs-btn--header"
+            (click)="refreshCurrentDirectory()"
+            [disabled]="loading || !authorize"
+            *ngIf="authorize"
+          >
+            <span class="fs-btn__icon" aria-hidden="true">⟳</span>
+            <span>Recargar</span>
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="uploading" class="fs-upload-progress">
+        <div class="fs-upload-bar">
+          <div
+            class="fs-upload-bar__fill"
+            [style.width.%]="uploadProgress"
+          ></div>
+        </div>
+
+        <span class="fs-upload-text">
+          Subiendo archivo... {{ uploadProgress }}%
+        </span>
+      </div>
+    </section>
+
+    <p class="fs-error" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </p>
+
+    <div class="fs-content" *ngIf="!loading; else loadingTpl">
+      <section #fsPanel class="fs-breadcrumbs-card" *ngIf="data">
+        <div class="fs-breadcrumbs">
+          <button
+            #breadcrumbBtn
+            type="button"
+            class="fs-breadcrumb"
+            *ngFor="let crumb of data.breadcrumbs"
+            (click)="goToBreadcrumb(crumb.path)"
+          >
+            {{ crumb.name }}
+          </button>
+        </div>
+      </section>
+
+      <div class="fs-layout" *ngIf="data">
+        <section #fsPanel class="fs-section-card fs-section-card--table">
+          <div class="fs-section-card__header">
+            <div>
+              <span class="fs-section-kicker">
+                <span></span>
+                Directorio
+              </span>
+
+              <h2 class="fs-section-title">Contenido</h2>
+            </div>
+
+            <span class="fs-section-badge">
+              {{ data.items.length }} elementos
+            </span>
+          </div>
+
+          <div class="fs-table-wrapper" #tableWrapper>
+            <table class="fs-table">
+              <colgroup>
+                <col class="fs-col-name" />
+                <col class="fs-col-type" />
+                <col class="fs-col-size" />
+                <col class="fs-col-date" />
+                <col class="fs-col-actions" />
+              </colgroup>
+
+              <thead>
+                <tr>
+                  <th>Nombre</th>
+                  <th>Tipo</th>
+                  <th>Tamaño</th>
+                  <th>Modificado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr
+                  #fsRow
+                  *ngFor="let item of data.items"
+                  class="fs-row"
+                  [id]="getItemRowId(item.relativePath)"
+                  [class.fs-row--active]="isPreviewSelected(item)"
+                >
+                  <td class="fs-name-cell" (click)="openItem(item)">
+                    <div class="fs-name-content">
+                      <span class="fs-name-cell__icon">
+                        {{ item.isDirectory ? '📁' : '📄' }}
+                      </span>
+
+                      <span class="fs-name-cell__text" [title]="item.name">
+                        {{ item.name }}
+                      </span>
+                    </div>
+
+                    <div class="fs-mobile-details">
+                      <div class="fs-mobile-meta">
+                        <div class="fs-mobile-meta__item">
+                          <span class="fs-mobile-meta__label">Tipo</span>
+                          <span
+                            class="fs-type-badge"
+                            [class.fs-type-badge--folder]="item.isDirectory"
+                          >
+                            {{ getItemTypeLabel(item) }}
+                          </span>
+                        </div>
+
+                        <div class="fs-mobile-meta__item">
+                          <span class="fs-mobile-meta__label">Tamaño</span>
+                          <span class="fs-mobile-meta__value">
+                            {{ formatSize(item.size) }}
+                          </span>
+                        </div>
+
+                        <div class="fs-mobile-meta__item">
+                          <span class="fs-mobile-meta__label">Modificado</span>
+                          <span class="fs-mobile-meta__value">
+                            {{ formatDateShort(item.modifiedAt) }}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div
+                        class="fs-mobile-actions"
+                        (click)="$event.stopPropagation()"
+                      >
+                        <div class="fs-actions-menu-wrap fs-actions-menu-wrap--mobile">
+                          <button
+                            type="button"
+                            class="fs-btn fs-btn--small fs-btn--actions"
+                            (click)="toggleActionsMenu(item.relativePath, $event)"
+                          >
+                            <span class="fs-btn__icon" aria-hidden="true">⋯</span>
+                            <span>Acciones</span>
+                          </button>
+
+                          <div
+                            class="fs-actions-dropdown fs-actions-dropdown--mobile"
+                            *ngIf="openActionsPath === item.relativePath"
+                          >
+                            <button
+                              type="button"
+                              class="fs-actions-dropdown__item"
+                              (click)="openItem(item)"
+                            >
+                              <span>{{ item.isDirectory ? '📂' : '👁' }}</span>
+                              <span>{{ item.isDirectory ? 'Abrir' : 'Ver' }}</span>
+                            </button>
+
+                            <button
+                              *ngIf="!item.isDirectory"
+                              type="button"
+                              class="fs-actions-dropdown__item"
+                              (click)="downloadItem(item)"
+                            >
+                              <span>⬇</span>
+                              <span>Descargar</span>
+                            </button>
+
+                            <button
+                              *ngIf="!item.isDirectory"
+                              type="button"
+                              class="fs-actions-dropdown__item fs-actions-dropdown__item--danger"
+                              (click)="openDeleteModal(item)"
+                            >
+                              <span>🗑</span>
+                              <span>Eliminar</span>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+
+                  <td class="fs-desktop-only">
+                    <span
+                      class="fs-type-badge"
+                      [class.fs-type-badge--folder]="item.isDirectory"
+                    >
+                      {{ getItemTypeLabel(item) }}
+                    </span>
+                  </td>
+
+                  <td class="fs-desktop-only">{{ formatSize(item.size) }}</td>
+
+                  <td
+                    class="fs-desktop-only"
+                    [title]="formatDate(item.modifiedAt)"
+                  >
+                    {{ formatDateShort(item.modifiedAt) }}
+                  </td>
+
+                  <td class="fs-actions-cell fs-desktop-only">
+                    <div
+                      class="fs-actions-menu-wrap"
+                      (click)="$event.stopPropagation()"
+                    >
+                      <button
+                        type="button"
+                        class="fs-btn fs-btn--small fs-btn--actions"
+                        (click)="toggleActionsMenu(item.relativePath, $event)"
+                      >
+                        <span class="fs-btn__icon" aria-hidden="true">⋯</span>
+                        <span>Acciones</span>
+                      </button>
+
+                      <div
+                        class="fs-actions-dropdown"
+                        *ngIf="openActionsPath === item.relativePath"
+                      >
+                        <button
+                          type="button"
+                          class="fs-actions-dropdown__item"
+                          (click)="openItem(item)"
+                        >
+                          <span>{{ item.isDirectory ? '📂' : '👁' }}</span>
+                          <span>{{ item.isDirectory ? 'Abrir' : 'Ver' }}</span>
+                        </button>
+
+                        <button
+                          *ngIf="!item.isDirectory"
+                          type="button"
+                          class="fs-actions-dropdown__item"
+                          (click)="downloadItem(item)"
+                        >
+                          <span>⬇</span>
+                          <span>Descargar</span>
+                        </button>
+
+                        <button
+                          *ngIf="!item.isDirectory"
+                          type="button"
+                          class="fs-actions-dropdown__item fs-actions-dropdown__item--danger"
+                          (click)="openDeleteModal(item)"
+                        >
+                          <span>🗑</span>
+                          <span>Eliminar</span>
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr *ngIf="data.items.length === 0">
+                  <td colspan="5">
+                    <div class="fs-empty-state">
+                      No hay elementos en esta carpeta.
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section #fsPanel class="fs-section-card fs-section-card--preview" *ngIf="selectedItem; else emptyPreviewTpl">
+          <div class="fs-section-card__header">
+            <div>
+              <span class="fs-section-kicker">
+                <span></span>
+                Preview
+              </span>
+
+              <h2 class="fs-section-title">Vista previa</h2>
+              <p class="fs-preview-subtitle">{{ selectedItem.name }}</p>
+            </div>
+
+            <div class="fs-preview-actions" *ngIf="selectedItem">
+              <button
+                type="button"
+                class="fs-btn fs-btn--small fs-btn--secondary"
+                (click)="openPreviousPreview()"
+                [disabled]="!hasPreviousPreview() || previewLoading"
+                title="Anterior"
+              >
+                <span class="fs-btn__icon" aria-hidden="true">←</span>
+              </button>
+
+              <span class="fs-preview-counter" *ngIf="currentPreviewIndex >= 0">
+                {{ currentPreviewIndex + 1 }} / {{ previewFiles.length }}
+              </span>
+
+              <button
+                type="button"
+                class="fs-btn fs-btn--small fs-btn--secondary"
+                (click)="openNextPreview()"
+                [disabled]="!hasNextPreview() || previewLoading"
+                title="Siguiente"
+              >
+                <span class="fs-btn__icon" aria-hidden="true">→</span>
+              </button>
+
+              <button
+                type="button"
+                class="fs-btn fs-btn--small fs-btn--secondary"
+                (click)="closePreview()"
+              >
+                <span class="fs-btn__icon" aria-hidden="true">✕</span>
+                <span>Cerrar</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="fs-preview-body">
+            <div *ngIf="previewLoading" class="fs-empty-state">
+              Cargando vista previa...
+            </div>
+
+            <img
+              *ngIf="previewType === 'image' && !previewLoading"
+              [src]="previewUrl"
+              alt="Vista previa"
+              class="fs-preview-image"
+            />
+
+            <object
+              *ngIf="previewType === 'pdf' && !previewLoading"
+              [data]="safePreviewUrl"
+              type="application/pdf"
+              class="fs-preview-frame"
+            >
+            </object>
+
+            <pre
+              *ngIf="previewType === 'text' && !previewLoading"
+              class="fs-preview-text"
+            >{{ previewText }}</pre>
+
+            <video
+              *ngIf="previewType === 'video' && !previewLoading"
+              [src]="previewUrl"
+              controls
+              preload="metadata"
+              class="fs-preview-video"
+            ></video>
+
+            <div *ngIf="!previewType && !previewLoading" class="fs-empty-state">
+              No hay vista previa disponible para este archivo.
+            </div>
+          </div>
+        </section>
+
+        <ng-template #emptyPreviewTpl>
+          <section #fsPanel class="fs-section-card fs-section-card--preview">
+            <div class="fs-section-card__header">
+              <div>
+                <span class="fs-section-kicker">
+                  <span></span>
+                  Preview
+                </span>
+
+                <h2 class="fs-section-title">Vista previa</h2>
+
+                <p class="fs-preview-subtitle">
+                  Selecciona un archivo para ver su contenido
+                </p>
+              </div>
+            </div>
+
+            <div class="fs-preview-body fs-preview-body--empty">
+              <div class="fs-empty-state">
+                Selecciona un archivo de la lista para mostrar la vista previa.
+              </div>
+            </div>
+          </section>
+        </ng-template>
+      </div>
+    </div>
+
+    <ng-template #loadingTpl>
+      <section class="fs-loading">
+        <span class="fs-loading__pulse"></span>
+        <strong>Cargando contenido...</strong>
+      </section>
+    </ng-template>
+  </div>
+</div>
+
+<app-modal
+  [visible]="modalVisible"
+  [mode]="modalMode"
+  [title]="modalTitle"
+  [message]="modalMessage"
+  [confirmText]="modalConfirmText"
+  [cancelText]="modalCancelText"
+  [placeholder]="modalPlaceholder"
+  [(value)]="modalInputValue"
+  [loading]="modalLoading"
+  (confirm)="onModalConfirm()"
+  (cancel)="closeModal()"
+></app-modal>

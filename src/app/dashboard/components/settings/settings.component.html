@@ -1,0 +1,150 @@
+<div #settingsRoot class="settings-page">
+  <div class="settings-container">
+
+    <div #settingsHeader class="settings-header">
+      <span class="settings-kicker">
+        <span></span>
+        Centro de preferencias
+      </span>
+
+      <h1>Ajustes</h1>
+      <p>Configuración de la aplicación y preferencias de uso</p>
+    </div>
+
+    <section #settingsCard class="settings-card settings-card--appearance">
+      <div class="settings-card__header">
+        <h2>Modo visual</h2>
+        <span class="settings-chip">Apariencia</span>
+      </div>
+
+      <p class="settings-description">
+        Selecciona cómo quieres que se muestre la interfaz de la aplicación.
+      </p>
+
+      <div class="settings-options">
+        <button
+          type="button"
+          class="settings-option"
+          [class.active]="currentMode === 'dark'"
+          (click)="setMode('dark')"
+        >
+          <div class="settings-option__icon">🌙</div>
+          <div class="settings-option__content">
+            <span class="settings-option__title">Oscuro</span>
+            <span class="settings-option__text">Modo oscuro fijo</span>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          class="settings-option"
+          [class.active]="currentMode === 'light'"
+          (click)="setMode('light')"
+        >
+          <div class="settings-option__icon">☀️</div>
+          <div class="settings-option__content">
+            <span class="settings-option__title">Claro</span>
+            <span class="settings-option__text">Modo claro fijo</span>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          class="settings-option"
+          [class.active]="currentMode === 'auto'"
+          (click)="setMode('auto')"
+        >
+          <div class="settings-option__icon">🌗</div>
+          <div class="settings-option__content">
+            <span class="settings-option__title">Automático</span>
+            <span class="settings-option__text">Se adapta al sistema operativo</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <section #settingsCard class="settings-card settings-card--effects">
+      <div class="settings-card__header">
+        <h2>Efectos de interfaz</h2>
+        <span class="settings-chip">Visual</span>
+      </div>
+
+      <p class="settings-description">
+        Activa o desactiva efectos decorativos y comportamiento visual de la interfaz.
+      </p>
+
+      <div class="settings-toggle-list">
+        <button
+          type="button"
+          class="settings-toggle"
+          [class.active]="reactiveBackgroundEnabled"
+          (click)="toggleReactiveBackground()"
+        >
+          <div class="settings-toggle__content">
+            <span class="settings-toggle__title">Fondo reactivo</span>
+            <span class="settings-toggle__text">
+              Mueve el brillo decorativo con el ratón en zonas destacadas.
+            </span>
+          </div>
+
+          <span class="settings-switch" [class.active]="reactiveBackgroundEnabled">
+            <span class="settings-switch__knob"></span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="settings-toggle"
+          [class.active]="glowEffectEnabled"
+          (click)="toggleGlowEffect()"
+        >
+          <div class="settings-toggle__content">
+            <span class="settings-toggle__title">Glow decorativo</span>
+            <span class="settings-toggle__text">
+              Mantiene halos suaves y reflejos visuales en fondos y superficies.
+            </span>
+          </div>
+
+          <span class="settings-switch" [class.active]="glowEffectEnabled">
+            <span class="settings-switch__knob"></span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="settings-toggle"
+          [class.active]="reducedMotionEnabled"
+          (click)="toggleReducedMotion()"
+        >
+          <div class="settings-toggle__content">
+            <span class="settings-toggle__title">Reducir movimiento</span>
+            <span class="settings-toggle__text">
+              Reduce animaciones y transiciones para una experiencia más estática.
+            </span>
+          </div>
+
+          <span class="settings-switch" [class.active]="reducedMotionEnabled">
+            <span class="settings-switch__knob"></span>
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <section #settingsCard class="settings-card settings-card--danger">
+      <div class="settings-card__header">
+        <h2>Restablecer ajustes</h2>
+        <span class="settings-chip">Sistema</span>
+      </div>
+
+      <p class="settings-description">
+        Elimina todas las preferencias guardadas y restaura la configuración por defecto.
+      </p>
+
+      <button class="settings-reset-btn" (click)="resetSettings()">
+        <i class="bi bi-arrow-counterclockwise"></i>
+        Restablecer ajustes
+      </button>
+    </section>
+
+  </div>
+</div>

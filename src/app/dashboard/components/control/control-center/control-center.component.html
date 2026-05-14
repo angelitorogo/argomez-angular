@@ -1,0 +1,288 @@
+<div class="control-center-page" #pageRoot>
+  <div class="control-center-bg">
+    <span class="control-center-bg__orb control-center-bg__orb--green"></span>
+    <span class="control-center-bg__orb control-center-bg__orb--blue"></span>
+    <span class="control-center-bg__orb control-center-bg__orb--purple"></span>
+    <span class="control-center-bg__grid"></span>
+  </div>
+
+  <div class="control-center-shell">
+    <header class="control-center-hero" #heroBlock>
+      <div class="control-center-hero__content">
+        <span class="control-center-kicker">
+          <span></span>
+          ARGOMEZ · Control Center
+        </span>
+
+        <h1 class="control-center-title">Panel maestro de actividad y servicios</h1>
+
+        <p class="control-center-subtitle">
+          Vista general del estado de la plataforma, actividad reciente, servicios,
+          accesos, países e IPs detectadas.
+        </p>
+      </div>
+
+      <div class="control-center-actions">
+        <button type="button" class="btn btn-secondary" (click)="goToGhostMode()">
+          Ghost Mode
+        </button>
+
+        <button type="button" class="btn btn-secondary" (click)="goToLogs()">
+          Ver logs
+        </button>
+
+        <button type="button" class="btn btn-secondary" (click)="goToActivityMap()">
+          Mapa de actividad
+        </button>
+
+        <button type="button" class="btn btn-primary" (click)="loadOverview()" [disabled]="isLoading">
+          {{ isLoading ? 'Actualizando...' : 'Actualizar' }}
+        </button>
+      </div>
+    </header>
+
+    <div class="control-center-error" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <div class="control-center-loading" *ngIf="isLoading && !summary">
+      Cargando Control Center...
+    </div>
+
+    <ng-container *ngIf="summary">
+      <section class="kpi-grid">
+        <article class="kpi-card kpi-card--green" #kpiCard>
+          <span class="kpi-card__index">01</span>
+          <span class="kpi-card__label">Servicios online</span>
+          <strong class="kpi-card__value">
+            {{ summary.servicesOnline }} / {{ summary.servicesTotal }}
+          </strong>
+        </article>
+
+        <article class="kpi-card kpi-card--blue" #kpiCard>
+          <span class="kpi-card__index">02</span>
+          <span class="kpi-card__label">Logs hoy</span>
+          <strong class="kpi-card__value">{{ summary.logsToday }}</strong>
+        </article>
+
+        <article class="kpi-card kpi-card--purple" #kpiCard>
+          <span class="kpi-card__index">03</span>
+          <span class="kpi-card__label">Errores hoy</span>
+          <strong class="kpi-card__value">{{ summary.errorsToday }}</strong>
+        </article>
+
+        <article class="kpi-card kpi-card--green" #kpiCard>
+          <span class="kpi-card__index">04</span>
+          <span class="kpi-card__label">IPs únicas hoy</span>
+          <strong class="kpi-card__value">{{ summary.uniqueIpsToday }}</strong>
+        </article>
+
+        <article class="kpi-card kpi-card--blue" #kpiCard>
+          <span class="kpi-card__index">05</span>
+          <span class="kpi-card__label">Países únicos hoy</span>
+          <strong class="kpi-card__value">{{ summary.uniqueCountriesToday }}</strong>
+        </article>
+
+        <article class="kpi-card kpi-card--purple" #kpiCard>
+          <span class="kpi-card__index">06</span>
+          <span class="kpi-card__label">Alertas abiertas</span>
+          <strong class="kpi-card__value">{{ summary.openAlerts }}</strong>
+        </article>
+      </section>
+
+      <div class="control-center-layout">
+        <div class="main-column">
+          <section class="panel panel--services" #panelBlock>
+            <div class="panel__header">
+              <span class="panel__eyebrow">Estado operativo</span>
+              <h2 class="panel__title">Estado de servicios</h2>
+            </div>
+
+            <div class="services-grid">
+              <article
+                class="service-card"
+                #serviceCard
+                *ngFor="let item of services; trackBy: trackByService"
+              >
+                <div class="service-card__top">
+                  <strong>{{ item.label }}</strong>
+
+                  <span class="status-chip" [ngClass]="getServiceStatusClass(item.status)">
+                    {{ item.status }}
+                  </span>
+                </div>
+
+                <div class="service-card__meta">
+                  <span>{{ item.name }}</span>
+                  <span>Origen: {{ item.source || '-' }}</span>
+                  <span>Latencia: {{ getServiceLatencyLabel(item.latencyMs) }}</span>
+                  <span>{{ formatDate(item.lastCheckAt) }}</span>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section class="panel panel--activity" #panelBlock>
+            <div class="panel__header">
+              <span class="panel__eyebrow">Timeline</span>
+              <h2 class="panel__title">Actividad reciente</h2>
+            </div>
+
+            <div class="recent-empty" *ngIf="recentActivity.length === 0">
+              No hay actividad reciente.
+            </div>
+
+            <article
+              class="recent-item"
+              #recentItem
+              *ngFor="let item of recentActivity; trackBy: trackByRecent"
+            >
+              <div class="recent-item__top">
+                <div class="recent-item__title-wrap">
+                  <strong class="recent-item__title">{{ item.eventName }}</strong>
+                  <span class="recent-item__service">{{ item.service }}</span>
+                </div>
+
+                <span class="recent-item__date">{{ formatDate(item.createdAt) }}</span>
+              </div>
+
+              <div class="recent-item__body">
+                <span class="recent-item__message">
+                  {{ item.message || 'Sin mensaje' }}
+                </span>
+
+                <div class="recent-item__meta">
+                  <span class="badge badge-level" [attr.data-level]="item.level">
+                    {{ item.level }}
+                  </span>
+
+                  <span class="badge badge-status" [attr.data-status]="item.status">
+                    {{ item.status }}
+                  </span>
+
+                  <span class="recent-country" *ngIf="item.countryCode || item.countryName">
+                    <img
+                      *ngIf="getFlagUrl(item.countryCode) as flagUrl; else recentLocalCountry"
+                      class="recent-country__flag"
+                      [src]="flagUrl"
+                      [alt]="item.countryCode || 'País'"
+                      loading="lazy"
+                    />
+
+                    <ng-template #recentLocalCountry>
+                      <span class="recent-country__local">🏠</span>
+                    </ng-template>
+
+                    <span>{{ getCountryDisplay(item.countryCode, item.countryName) }}</span>
+                  </span>
+
+                  <span class="recent-user" *ngIf="item.userEmail">
+                    {{ item.userEmail }}
+                  </span>
+                </div>
+              </div>
+            </article>
+          </section>
+        </div>
+
+        <aside class="side-column">
+          <section class="panel panel--quick" #panelBlock>
+            <div class="panel__header">
+              <span class="panel__eyebrow">Accesos</span>
+              <h2 class="panel__title">Acciones rápidas</h2>
+            </div>
+
+            <div class="quick-actions">
+              <button type="button" class="btn btn-secondary" (click)="goToGhostMode()">
+                Ghost Mode
+              </button>
+
+              <button type="button" class="btn btn-secondary" (click)="goToLogs()">
+                Logs
+              </button>
+
+              <button type="button" class="btn btn-secondary" (click)="goToActivityMap()">
+                Mapa
+              </button>
+
+              <button type="button" class="btn btn-secondary" (click)="goToMonitor()">
+                Monitor
+              </button>
+
+              <button type="button" class="btn btn-secondary" (click)="goToCameras()">
+                Cámaras
+              </button>
+
+              <button type="button" class="btn btn-secondary" (click)="goToFilesystem()">
+                Filesystem
+              </button>
+            </div>
+          </section>
+
+          <section class="panel panel--countries" #panelBlock>
+            <div class="panel__header">
+              <span class="panel__eyebrow">Geolocalización</span>
+              <h2 class="panel__title">Top países</h2>
+            </div>
+
+            <div class="ranking-empty" *ngIf="topCountries.length === 0">
+              No hay datos de países.
+            </div>
+
+            <article
+              class="ranking-item"
+              #rankingItem
+              *ngFor="let item of topCountries; trackBy: trackByCountry"
+            >
+              <div class="ranking-item__left">
+                <img
+                  *ngIf="getFlagUrl(item.countryCode) as flagUrl; else topCountryLocal"
+                  class="ranking-item__flag"
+                  [src]="flagUrl"
+                  [alt]="item.countryCode"
+                  loading="lazy"
+                />
+
+                <ng-template #topCountryLocal>
+                  <span class="ranking-item__local">🏠</span>
+                </ng-template>
+
+                <div class="ranking-item__info">
+                  <strong>{{ item.countryName }}</strong>
+                  <span>{{ item.countryCode }}</span>
+                </div>
+              </div>
+
+              <div class="ranking-item__count">{{ item.count }}</div>
+            </article>
+          </section>
+
+          <section class="panel panel--ips" #panelBlock>
+            <div class="panel__header">
+              <span class="panel__eyebrow">Origen</span>
+              <h2 class="panel__title">Top IPs</h2>
+            </div>
+
+            <div class="ranking-empty" *ngIf="topIps.length === 0">
+              No hay datos de IPs.
+            </div>
+
+            <article
+              class="ranking-item ranking-item--ip"
+              #rankingItem
+              *ngFor="let item of topIps; trackBy: trackByIp"
+            >
+              <div class="ranking-item__left">
+                <div class="ranking-item__info">
+                  <strong>{{ item.ipAddress }}</strong>
+                </div>
+              </div>
+
+              <div class="ranking-item__count">{{ item.count }}</div>
+            </article>
+          </section>
+        </aside>
+      </div>
+    </ng-container>
+  </div>
+</div>

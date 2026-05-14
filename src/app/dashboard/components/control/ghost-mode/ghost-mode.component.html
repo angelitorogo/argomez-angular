@@ -1,0 +1,304 @@
+<div class="ghost-mode-page" #pageRoot>
+  <div class="ghost-mode-bg">
+    <span class="ghost-mode-bg__orb ghost-mode-bg__orb--red"></span>
+    <span class="ghost-mode-bg__orb ghost-mode-bg__orb--blue"></span>
+    <span class="ghost-mode-bg__orb ghost-mode-bg__orb--purple"></span>
+    <span class="ghost-mode-bg__grid"></span>
+  </div>
+
+  <div class="ghost-mode-shell">
+    <header class="ghost-mode-hero" #heroBlock>
+      <div class="ghost-mode-hero__content">
+        <span class="ghost-mode-kicker">
+          <span></span>
+          ARGOMEZ · Ghost Mode
+        </span>
+
+        <h1 class="ghost-mode-title">Radar de actividad sospechosa</h1>
+
+        <p class="ghost-mode-subtitle">
+          Detección de actividad anómala, IPs raras, rutas sensibles, user-agents sospechosos
+          y eventos que podrían requerir revisión.
+        </p>
+
+        <div class="ghost-range-selector">
+          <button
+            type="button"
+            class="range-btn"
+            [class.active]="selectedRange === 'today'"
+            (click)="changeRange('today')"
+          >
+            Hoy
+          </button>
+
+          <button
+            type="button"
+            class="range-btn"
+            [class.active]="selectedRange === '7d'"
+            (click)="changeRange('7d')"
+          >
+            7 días
+          </button>
+
+          <button
+            type="button"
+            class="range-btn"
+            [class.active]="selectedRange === '30d'"
+            (click)="changeRange('30d')"
+          >
+            30 días
+          </button>
+        </div>
+      </div>
+
+      <div class="ghost-mode-actions">
+        <button type="button" class="btn btn-secondary" (click)="goToControlCenter()">
+          Control Center
+        </button>
+
+        <button type="button" class="btn btn-secondary" (click)="goToLogs()">
+          Logs
+        </button>
+
+        <button type="button" class="btn btn-primary" (click)="loadGhostMode()" [disabled]="isLoading">
+          {{ isLoading ? 'Actualizando...' : 'Actualizar' }}
+        </button>
+      </div>
+    </header>
+
+    <div class="ghost-mode-error" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <div class="ghost-mode-loading" *ngIf="isLoading && !summary">
+      Cargando Ghost Mode...
+    </div>
+
+    <ng-container *ngIf="summary">
+      <section class="ghost-kpi-grid">
+        <article class="ghost-kpi-card ghost-kpi-card--red" #kpiCard>
+          <span class="ghost-kpi-card__index">01</span>
+          <span class="ghost-kpi-card__label">Eventos sospechosos</span>
+          <strong class="ghost-kpi-card__value">
+            {{ summary.suspiciousEventsToday }}
+          </strong>
+        </article>
+
+        <article class="ghost-kpi-card ghost-kpi-card--amber" #kpiCard>
+          <span class="ghost-kpi-card__index">02</span>
+          <span class="ghost-kpi-card__label">Fallos de login</span>
+          <strong class="ghost-kpi-card__value">
+            {{ summary.failedLoginsToday }}
+          </strong>
+        </article>
+
+        <article class="ghost-kpi-card ghost-kpi-card--blue" #kpiCard>
+          <span class="ghost-kpi-card__index">03</span>
+          <span class="ghost-kpi-card__label">IPs sospechosas</span>
+          <strong class="ghost-kpi-card__value">
+            {{ summary.suspiciousIps }}
+          </strong>
+        </article>
+
+        <article class="ghost-kpi-card ghost-kpi-card--purple" #kpiCard>
+          <span class="ghost-kpi-card__index">04</span>
+          <span class="ghost-kpi-card__label">Países implicados</span>
+          <strong class="ghost-kpi-card__value">
+            {{ summary.newCountries }}
+          </strong>
+        </article>
+      </section>
+
+      <div class="ghost-mode-layout">
+        <div class="ghost-main-column">
+          <section class="ghost-panel ghost-panel--detections" #panelBlock>
+            <div class="ghost-panel__header">
+              <span class="ghost-panel__eyebrow">Monitorización</span>
+              <h2 class="ghost-panel__title">Detecciones</h2>
+            </div>
+
+            <div class="ghost-empty" *ngIf="detections.length === 0">
+              No se han detectado eventos sospechosos en este periodo.
+            </div>
+
+            <article
+              class="ghost-detection"
+              #detectionItem
+              *ngFor="let item of detections; trackBy: trackByDetection"
+            >
+              <div class="ghost-detection__top">
+                <div class="ghost-detection__title-wrap">
+                  <strong class="ghost-detection__title">{{ item.title }}</strong>
+                  <span class="ghost-detection__type">
+                    {{ getDetectionTypeLabel(item.type) }}
+                  </span>
+                </div>
+
+                <span class="ghost-detection__date">
+                  {{ formatDate(item.lastSeenAt) }}
+                </span>
+              </div>
+
+              <div class="ghost-detection__body">
+                <p class="ghost-detection__message">
+                  {{ item.message }}
+                </p>
+
+                <div class="ghost-detection__meta">
+                  <span
+                    class="severity-chip"
+                    [class]="getSeverityClass(item.severity)"
+                  >
+                    {{ item.severity }}
+                  </span>
+
+                  <span
+                    class="risk-score-chip"
+                    [class]="getSeverityClass(item.severity)"
+                  >
+                    Riesgo {{ item.riskScore }}/100
+                  </span>
+
+                  <span class="ghost-count-chip">
+                    {{ item.count }} eventos
+                  </span>
+
+                  <span class="ghost-country" *ngIf="item.countryCode || item.countryName">
+                    <img
+                      *ngIf="getFlagUrl(item.countryCode) as flagUrl; else localCountryGhost"
+                      class="ghost-country__flag"
+                      [src]="flagUrl"
+                      [alt]="item.countryCode || 'País'"
+                      loading="lazy"
+                    />
+
+                    <ng-template #localCountryGhost>
+                      <span class="ghost-country__local">🏠</span>
+                    </ng-template>
+
+                    <span>{{ getCountryDisplay(item.countryCode, item.countryName) }}</span>
+                  </span>
+
+                  <span class="ghost-ip" *ngIf="item.ipAddress">
+                    {{ item.ipAddress }}
+                  </span>
+
+                  <span class="ghost-path" *ngIf="getMetadataPath(item) as path">
+                    {{ path }}
+                  </span>
+                </div>
+
+                <div class="ghost-detection__actions">
+                  <button
+                    type="button"
+                    class="btn btn-secondary"
+                    (click)="openRelatedLogs(item)"
+                  >
+                    Ver logs
+                  </button>
+                </div>
+
+                <div
+                  class="ghost-user-agent"
+                  *ngIf="getMetadataUserAgent(item) as userAgent"
+                >
+                  {{ userAgent }}
+                </div>
+              </div>
+            </article>
+          </section>
+        </div>
+
+        <aside class="ghost-side-column">
+          <section class="ghost-panel ghost-panel--ips" #panelBlock>
+            <div class="ghost-panel__header">
+              <span class="ghost-panel__eyebrow">Origen</span>
+              <h2 class="ghost-panel__title">Top IPs sospechosas</h2>
+            </div>
+
+            <div class="ghost-empty" *ngIf="topSuspiciousIps.length === 0">
+              No hay IPs sospechosas.
+            </div>
+
+            <article
+              class="ghost-ranking-item ghost-ranking-item--ip"
+              #rankingItem
+              *ngFor="let item of topSuspiciousIps; trackBy: trackByIp"
+            >
+              <div class="ghost-ranking-item__left">
+                <div class="ghost-ranking-item__info">
+                  <strong>{{ item.ipAddress }}</strong>
+                </div>
+              </div>
+
+              <div class="ghost-ranking-item__count">
+                {{ item.count }}
+              </div>
+            </article>
+          </section>
+
+          <section class="ghost-panel ghost-panel--countries" #panelBlock>
+            <div class="ghost-panel__header">
+              <span class="ghost-panel__eyebrow">Geolocalización</span>
+              <h2 class="ghost-panel__title">Top países sospechosos</h2>
+            </div>
+
+            <div class="ghost-empty" *ngIf="topSuspiciousCountries.length === 0">
+              No hay países sospechosos.
+            </div>
+
+            <article
+              class="ghost-ranking-item"
+              #rankingItem
+              *ngFor="let item of topSuspiciousCountries; trackBy: trackByCountry"
+            >
+              <div class="ghost-ranking-item__left">
+                <img
+                  *ngIf="getFlagUrl(item.countryCode) as flagUrl; else localGhostCountry"
+                  class="ghost-ranking-item__flag"
+                  [src]="flagUrl"
+                  [alt]="item.countryCode || 'País'"
+                  loading="lazy"
+                />
+
+                <ng-template #localGhostCountry>
+                  <span class="ghost-ranking-item__local">🏠</span>
+                </ng-template>
+
+                <div class="ghost-ranking-item__info">
+                  <strong>{{ getCountryDisplay(item.countryCode, item.countryName) }}</strong>
+                  <span>{{ item.countryCode || '-' }}</span>
+                </div>
+              </div>
+
+              <div class="ghost-ranking-item__count">
+                {{ item.count }}
+              </div>
+            </article>
+          </section>
+
+          <section class="ghost-panel ghost-panel--quick" #panelBlock>
+            <div class="ghost-panel__header">
+              <span class="ghost-panel__eyebrow">Accesos</span>
+              <h2 class="ghost-panel__title">Acciones rápidas</h2>
+            </div>
+
+            <div class="ghost-quick-actions">
+              <button type="button" class="btn btn-secondary" (click)="goToLogs()">
+                Ver logs
+              </button>
+
+              <button type="button" class="btn btn-secondary" (click)="goToActivityMap()">
+                Mapa actividad
+              </button>
+
+              <button type="button" class="btn btn-secondary" (click)="goToControlCenter()">
+                Volver al panel
+              </button>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </ng-container>
+  </div>
+</div>

@@ -1,0 +1,293 @@
+<section #contactPage class="contact-page">
+  <div class="contact-bg-orb contact-bg-orb--green"></div>
+  <div class="contact-bg-orb contact-bg-orb--blue"></div>
+  <div class="contact-bg-orb contact-bg-orb--purple"></div>
+
+  <div class="contact-shell">
+    <section #contactHero class="contact-hero">
+      <div class="contact-hero__content">
+        <span class="contact-kicker">
+          <span></span>
+          Soporte y consultas
+        </span>
+
+        <h1 class="title">Contacto</h1>
+
+        <p class="contact-subtitle">
+          Escríbenos desde aquí y te responderemos lo antes posible.
+          Este formulario está protegido mediante validación, CAPTCHA y control
+          de cookies funcionales.
+        </p>
+
+        <div class="contact-hero__meta">
+          <span #contactMeta>Formulario seguro</span>
+          <span #contactMeta>reCAPTCHA</span>
+          <span #contactMeta>ARGOMEZ</span>
+        </div>
+      </div>
+
+      <aside #contactSideCard class="contact-side-card">
+        <span class="contact-side-card__label">Canal privado</span>
+
+        <h2>Envíame tu consulta técnica o propuesta.</h2>
+
+        <p>
+          Puedes usar este formulario para dudas sobre proyectos, herramientas,
+          colaboraciones o cualquier consulta relacionada con Argomez.
+        </p>
+
+        <div class="contact-side-card__grid">
+          <div>
+            <strong>01</strong>
+            <span>Validación</span>
+          </div>
+
+          <div>
+            <strong>02</strong>
+            <span>CAPTCHA</span>
+          </div>
+
+          <div>
+            <strong>03</strong>
+            <span>Envío seguro</span>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="contact-content">
+      <article #contactFormCard class="container-contact">
+        <div class="contact-header">
+          <div class="contact-header__text">
+            <span class="contact-card-kicker">Mensaje</span>
+            <h2>Cuéntame en qué puedo ayudarte</h2>
+          </div>
+
+          <div class="contact-header__badge">
+            <span class="contact-badge">Formulario seguro</span>
+          </div>
+        </div>
+
+        <form [formGroup]="formContact" (ngSubmit)="submit()" autocomplete="off">
+          <div class="contact-grid">
+            <div #contactField class="form-group">
+              <label for="nombre">Nombre</label>
+
+              <input
+                id="nombre"
+                type="text"
+                formControlName="nombre"
+                name="nombre"
+                placeholder="Tu nombre"
+                [class.is-invalid]="
+                  hasError('nombre', 'required') || hasError('nombre', 'minlength')
+                "
+              />
+
+              <small class="error" *ngIf="hasError('nombre', 'required')">
+                El nombre es obligatorio.
+              </small>
+
+              <small class="error" *ngIf="hasError('nombre', 'minlength')">
+                El nombre debe tener al menos 2 caracteres.
+              </small>
+            </div>
+
+            <div #contactField class="form-group">
+              <label for="apellido">Apellidos</label>
+
+              <input
+                id="apellido"
+                type="text"
+                formControlName="apellido"
+                name="apellido"
+                placeholder="Tus apellidos"
+                [class.is-invalid]="
+                  hasError('apellido', 'required') ||
+                  hasError('apellido', 'minlength')
+                "
+              />
+
+              <small class="error" *ngIf="hasError('apellido', 'required')">
+                Los apellidos son obligatorios.
+              </small>
+
+              <small class="error" *ngIf="hasError('apellido', 'minlength')">
+                Los apellidos deben tener al menos 2 caracteres.
+              </small>
+            </div>
+          </div>
+
+          <div #contactField class="form-group">
+            <label for="email">Correo electrónico</label>
+
+            <input
+              id="email"
+              type="email"
+              formControlName="email"
+              name="email"
+              placeholder="nombre@correo.com"
+              [class.is-invalid]="
+                hasError('email', 'required') || hasError('email', 'email')
+              "
+            />
+
+            <small class="error" *ngIf="hasError('email', 'required')">
+              El correo electrónico es obligatorio.
+            </small>
+
+            <small class="error" *ngIf="hasError('email', 'email')">
+              Debes introducir un correo electrónico válido.
+            </small>
+          </div>
+
+          <div #contactField class="form-group">
+            <label for="asunto">Asunto</label>
+
+            <input
+              id="asunto"
+              type="text"
+              formControlName="asunto"
+              name="asunto"
+              placeholder="Motivo de tu consulta"
+              [class.is-invalid]="
+                hasError('asunto', 'required') || hasError('asunto', 'minlength')
+              "
+            />
+
+            <small class="error" *ngIf="hasError('asunto', 'required')">
+              El asunto es obligatorio.
+            </small>
+
+            <small class="error" *ngIf="hasError('asunto', 'minlength')">
+              El asunto debe tener al menos 3 caracteres.
+            </small>
+          </div>
+
+          <div #contactField class="form-group">
+            <label for="text">Mensaje</label>
+
+            <textarea
+              id="text"
+              rows="6"
+              formControlName="text"
+              name="text"
+              placeholder="Cuéntame en qué puedo ayudarte..."
+              [class.is-invalid]="
+                hasError('text', 'required') || hasError('text', 'minlength')
+              "
+            ></textarea>
+
+            <small class="error" *ngIf="hasError('text', 'required')">
+              El mensaje es obligatorio.
+            </small>
+
+            <small class="error" *ngIf="hasError('text', 'minlength')">
+              El mensaje debe tener al menos 10 caracteres.
+            </small>
+          </div>
+
+          <div *ngIf="functionalEnabled; else captchaBloqueado">
+            <div #contactField class="form-group captcha-group">
+              <label>Verificación anti-bots</label>
+
+              <div class="captcha-box">
+                <div class="captcha-helper">
+                  Completa esta verificación antes de enviar el formulario.
+                </div>
+
+                <div class="captcha-row">
+                  <re-captcha
+                    class="re-captcha"
+                    [siteKey]="siteKey"
+                    (resolved)="onCaptchaResolved($event)"
+                    errorMode="handled"
+                    (errored)="onCaptchaError($event)"
+                  ></re-captcha>
+                </div>
+              </div>
+
+              <small class="error" *ngIf="hasError('recaptcha', 'required')">
+                Debes completar el captcha para continuar.
+              </small>
+            </div>
+          </div>
+
+          <ng-template #captchaBloqueado>
+            <div #contactField class="cookies-box">
+              <span class="cookies-box__label">Cookies funcionales requeridas</span>
+
+              <p class="cookies-box__text">
+                Para usar el CAPTCHA y enviar este formulario, necesitas aceptar
+                las cookies funcionales.
+              </p>
+
+              <button
+                type="button"
+                class="contact-btn contact-btn--secondary"
+                (click)="openCookieSettings()"
+              >
+                Configurar cookies
+                <span>→</span>
+              </button>
+            </div>
+          </ng-template>
+
+          <div class="contact-actions">
+            <button
+              *ngIf="functionalEnabled"
+              type="submit"
+              class="contact-btn contact-btn--primary"
+              [disabled]="isSubmitting"
+            >
+              {{ isSubmitting ? 'Enviando…' : 'Enviar mensaje' }}
+              <span>→</span>
+            </button>
+          </div>
+        </form>
+      </article>
+
+      <aside class="contact-info-panel">
+        <div class="contact-info-card contact-info-card--green">
+          <span>01</span>
+          <strong>Respuesta clara</strong>
+          <p>El mensaje llega como consulta estructurada para poder revisarlo mejor.</p>
+        </div>
+
+        <div class="contact-info-card contact-info-card--blue">
+          <span>02</span>
+          <strong>Protección anti-bots</strong>
+          <p>El envío queda protegido mediante reCAPTCHA y consentimiento funcional.</p>
+        </div>
+
+        <div class="contact-info-card contact-info-card--purple">
+          <span>03</span>
+          <strong>Contexto Argomez</strong>
+          <p>Ideal para proyectos, herramientas, soporte o colaboración técnica.</p>
+        </div>
+      </aside>
+    </section>
+  </div>
+</section>
+
+<div class="modal-backdrop" *ngIf="showModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>{{ titleModal }}</h2>
+
+      <button type="button" class="close-btn" (click)="closeModal()">
+        &times;
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <p>{{ submitSuccess ? submitSuccess : submitError }}</p>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn-modal" (click)="closeModal()">
+        Entendido
+      </button>
+    </div>
+  </div>
+</div>

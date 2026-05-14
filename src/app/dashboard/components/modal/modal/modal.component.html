@@ -1,0 +1,65 @@
+<div
+  class="app-modal-backdrop"
+  *ngIf="visible"
+  (click)="onBackdropClick($event)"
+>
+  <div
+    class="app-modal"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-labelledby]="'app-modal-title'"
+  >
+    <div class="app-modal__header">
+      <h3 id="app-modal-title" class="app-modal__title">{{ title }}</h3>
+
+      <button
+        type="button"
+        class="app-modal__close"
+        (click)="onCancel()"
+        [disabled]="loading"
+        aria-label="Cerrar"
+      >
+        ✕
+      </button>
+    </div>
+
+    <div class="app-modal__body">
+      <p class="app-modal__message" *ngIf="message">
+        {{ message }}
+      </p>
+
+      <input
+        *ngIf="mode === 'prompt'"
+        type="text"
+        class="app-modal__input"
+        [placeholder]="placeholder"
+        [ngModel]="value"
+        (ngModelChange)="onValueChange($event)"
+        [disabled]="loading"
+        (keyup.enter)="onConfirm()"
+        autofocus
+      />
+    </div>
+
+    <div class="app-modal__footer">
+      <button
+        *ngIf="mode !== 'info'"
+        type="button"
+        class="app-modal__btn app-modal__btn--secondary"
+        (click)="onCancel()"
+        [disabled]="loading"
+      >
+        {{ cancelText }}
+      </button>
+
+      <button
+        type="button"
+        class="app-modal__btn app-modal__btn--primary"
+        (click)="onConfirm()"
+        [disabled]="loading"
+      >
+        {{ loading ? 'Procesando...' : confirmText }}
+      </button>
+    </div>
+  </div>
+</div>

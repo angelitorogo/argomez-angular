@@ -1,0 +1,468 @@
+<div #monitorPage class="monitor-page">
+  <div class="monitor-bg">
+    <span class="monitor-bg__orb monitor-bg__orb--green"></span>
+    <span class="monitor-bg__orb monitor-bg__orb--blue"></span>
+    <span class="monitor-bg__orb monitor-bg__orb--purple"></span>
+    <span class="monitor-bg__grid"></span>
+  </div>
+
+  <div class="monitor-shell">
+    <section #monitorHero class="monitor-hero">
+      <div #heroContent class="monitor-hero__content">
+        <span class="monitor-kicker">
+          <span></span>
+          ARGOMEZ · Monitor privado
+        </span>
+
+        <h1 class="monitor-title">Monitor del sistema</h1>
+
+        <p class="monitor-subtitle">
+          Panel privado de telemetría para visualizar CPU, memoria, red, discos
+          e interfaces del equipo en tiempo real mediante un servicio interno.
+        </p>
+
+        <div class="monitor-hero__meta">
+          <span>Live metrics</span>
+          <span>WebSocket</span>
+          <span>Privado</span>
+        </div>
+      </div>
+
+      <aside #heroPanel class="monitor-hero-panel">
+        <span class="monitor-hero-panel__label">Estado actual</span>
+
+        <h2>Observabilidad técnica del host.</h2>
+
+        <p>
+          Una vista interna para revisar actividad, consumo de recursos,
+          almacenamiento y tráfico de red sin exponer información sensible.
+        </p>
+
+        <div class="monitor-hero-panel__grid">
+          <div>
+            <strong>{{ metrics?.cpu?.usagePercent ?? 0 }}%</strong>
+            <span>CPU</span>
+          </div>
+
+          <div>
+            <strong>{{ metrics?.memory?.usedPercent ?? 0 }}%</strong>
+            <span>RAM</span>
+          </div>
+
+          <div>
+            <strong>{{ formatBytesPerSec(getTotalNetworkBytesPerSec()) }}</strong>
+            <span>RED</span>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <p class="monitor-error" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </p>
+
+    <div *ngIf="metrics as m; else loadingTpl" class="monitor-content">
+      <section class="monitor-kpi-grid">
+        <article #monitorKpi class="monitor-kpi monitor-kpi--green">
+          <span class="monitor-kpi__index">01</span>
+          <span class="monitor-kpi__label">Host</span>
+          <strong class="monitor-kpi__value">{{ m.hostname }}</strong>
+        </article>
+
+        <article #monitorKpi class="monitor-kpi monitor-kpi--blue">
+          <span class="monitor-kpi__index">02</span>
+          <span class="monitor-kpi__label">IP principal</span>
+          <strong class="monitor-kpi__value">{{ m.primaryIpAddress || '—' }}</strong>
+        </article>
+
+        <article #monitorKpi class="monitor-kpi monitor-kpi--purple">
+          <span class="monitor-kpi__index">03</span>
+          <span class="monitor-kpi__label">MAC principal</span>
+          <strong class="monitor-kpi__value monitor-kpi__value--mono">
+            {{ m.primaryMacAddress || '—' }}
+          </strong>
+        </article>
+
+        <article #monitorKpi class="monitor-kpi monitor-kpi--green">
+          <span class="monitor-kpi__index">04</span>
+          <span class="monitor-kpi__label">CPU</span>
+          <strong class="monitor-kpi__value">{{ m.cpu.usagePercent }} %</strong>
+        </article>
+
+        <article #monitorKpi class="monitor-kpi monitor-kpi--blue">
+          <span class="monitor-kpi__index">05</span>
+          <span class="monitor-kpi__label">RAM usada</span>
+          <strong class="monitor-kpi__value">{{ m.memory.usedPercent }} %</strong>
+        </article>
+
+        <article #monitorKpi class="monitor-kpi monitor-kpi--purple">
+          <span class="monitor-kpi__index">06</span>
+          <span class="monitor-kpi__label">Actualización</span>
+          <strong class="monitor-kpi__value">
+            {{ m.timestamp | date:'HH:mm:ss' }}
+          </strong>
+        </article>
+      </section>
+
+      <section class="monitor-system-card">
+        <div class="monitor-system-card__header">
+          <div>
+            <span class="monitor-section-kicker">
+              <span></span>
+              Identidad del sistema
+            </span>
+
+            <h2>Información base del host</h2>
+          </div>
+
+          <span class="monitor-section-badge">Sistema</span>
+        </div>
+
+        <div class="monitor-grid monitor-grid--top">
+          <div class="monitor-item">
+            <span class="monitor-label">Host</span>
+            <span class="monitor-value">{{ m.hostname }}</span>
+          </div>
+
+          <div class="monitor-item">
+            <span class="monitor-label">IP</span>
+            <span class="monitor-value">
+              {{ m.primaryIpAddress || '—' }}
+            </span>
+          </div>
+
+          <div class="monitor-item">
+            <span class="monitor-label">MAC</span>
+            <span class="monitor-value monitor-value--mono">
+              {{ m.primaryMacAddress || '—' }}
+            </span>
+          </div>
+
+          <div class="monitor-item monitor-item--full">
+            <span class="monitor-label">CPU</span>
+            <span class="monitor-value">
+              {{ m.cpu.model || '—' }}
+            </span>
+          </div>
+
+          <div class="monitor-item">
+            <span class="monitor-label">Número de núcleos</span>
+            <span class="monitor-value">{{ m.cpu.cores }}</span>
+          </div>
+
+          <div class="monitor-item">
+            <span class="monitor-label">CPU usada</span>
+            <span class="monitor-value">{{ m.cpu.usagePercent }} %</span>
+          </div>
+
+          <div class="monitor-item">
+            <span class="monitor-label">RAM usada</span>
+            <span class="monitor-value">{{ formatBytes(m.memory.used) }}</span>
+          </div>
+
+          <div class="monitor-item">
+            <span class="monitor-label">RAM libre</span>
+            <span class="monitor-value">{{ formatBytes(m.memory.free) }}</span>
+          </div>
+
+          <div class="monitor-item">
+            <span class="monitor-label">RAM total</span>
+            <span class="monitor-value">{{ formatBytes(m.memory.total) }}</span>
+          </div>
+
+          <div class="monitor-item">
+            <span class="monitor-label">Uso de RAM</span>
+            <span class="monitor-value">{{ m.memory.usedPercent }} %</span>
+          </div>
+
+          <div class="monitor-item">
+            <span class="monitor-label">Última actualización</span>
+            <span class="monitor-value">
+              {{ m.timestamp | date:'dd/MM/yyyy HH:mm:ss' }}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section
+        #chartCard
+        class="chart-card"
+        [class.chart-card--cpu]="activeChart === 'cpu'"
+        [class.chart-card--ram]="activeChart === 'ram'"
+        [class.chart-card--network]="activeChart === 'network'"
+        [class.chart-card--lvl1]="getActiveChartActivityLevel() === 1"
+        [class.chart-card--lvl2]="getActiveChartActivityLevel() === 2"
+        [class.chart-card--lvl3]="getActiveChartActivityLevel() === 3"
+      >
+        <div class="chart-header">
+          <div>
+            <span class="monitor-section-kicker">
+              <span></span>
+              Telemetría viva
+            </span>
+
+            <h2 class="chart-title">
+              {{ activeChartTitle }}
+              <span
+                class="chart-title__value"
+                [style.color]="activeChartColor"
+                [style.background]="activeChartColorBg"
+                [style.border-color]="activeChartColorBorder"
+              >
+                {{ activeChartCurrentValue }}
+              </span>
+            </h2>
+          </div>
+
+          <div class="chart-tabs">
+            <button
+              type="button"
+              class="chart-tab"
+              [class.chart-tab--active]="activeChart === 'cpu'"
+              [style.color]="cpuChartColor"
+              [style.border-color]="cpuChartColorBorder"
+              [style.background]="activeChart === 'cpu' ? cpuChartColor : cpuChartColorBg"
+              (click)="setActiveChart('cpu')"
+            >
+              CPU
+            </button>
+
+            <button
+              type="button"
+              class="chart-tab"
+              [class.chart-tab--active]="activeChart === 'ram'"
+              [style.color]="ramChartColor"
+              [style.border-color]="ramChartColorBorder"
+              [style.background]="activeChart === 'ram' ? ramChartColor : ramChartColorBg"
+              (click)="setActiveChart('ram')"
+            >
+              MEM
+            </button>
+
+            <button
+              type="button"
+              class="chart-tab"
+              [class.chart-tab--active]="activeChart === 'network'"
+              [style.color]="networkChartColor"
+              [style.border-color]="networkChartColorBorder"
+              [style.background]="activeChart === 'network' ? networkChartColor : networkChartColorBg"
+              (click)="setActiveChart('network')"
+            >
+              RED
+            </button>
+          </div>
+        </div>
+
+        <div class="chart-wrapper">
+          <canvas
+            baseChart
+            [data]="activeChartData"
+            [options]="activeChartOptions"
+            [type]="chartType"
+          >
+          </canvas>
+        </div>
+      </section>
+
+      <section #visualGrid class="visual-grid">
+        <article #visualCard class="visual-card visual-card--disk" *ngIf="primaryDisk as disk">
+          <div class="visual-card__header">
+            <div>
+              <span class="monitor-section-kicker">
+                <span></span>
+                Almacenamiento
+              </span>
+
+              <h2 class="visual-card__title">Disco principal</h2>
+            </div>
+
+            <span class="visual-card__badge">{{ disk.fs }}</span>
+          </div>
+
+          <div class="disk-bar-card">
+            <div class="disk-bar-card__top">
+              <span class="disk-bar-card__label">Uso actual</span>
+              <span class="disk-bar-card__percent">{{ disk.usedPercent }} %</span>
+            </div>
+
+            <div class="disk-progress">
+              <div
+                class="disk-progress__fill"
+                [style.width.%]="disk.usedPercent"
+              ></div>
+            </div>
+
+            <div class="disk-stats">
+              <div class="disk-stat">
+                <span class="disk-stat__label">Usado</span>
+                <span class="disk-stat__value">{{ formatBytes(disk.used) }}</span>
+              </div>
+
+              <div class="disk-stat">
+                <span class="disk-stat__label">Disponible</span>
+                <span class="disk-stat__value">{{ formatBytes(disk.available) }}</span>
+              </div>
+
+              <div class="disk-stat">
+                <span class="disk-stat__label">Total</span>
+                <span class="disk-stat__value">{{ formatBytes(disk.size) }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="other-disks" *ngIf="secondaryDisks.length > 0">
+            <h3 class="other-disks__title">Otros discos</h3>
+
+            <div class="other-disks__list">
+              <div
+                #secondaryDiskCard
+                class="other-disk-card"
+                [ngClass]="{ datas: disk.fs === 'D:' }"
+                *ngFor="let disk of secondaryDisks"
+              >
+                <div class="other-disk-card__header" routerLink="/dashboard/file-system">
+                  <span class="other-disk-card__name">{{ disk.fs }}</span>
+                  <span class="other-disk-card__percent">{{ disk.usedPercent }} %</span>
+                </div>
+
+                <div class="other-disk-progress">
+                  <div
+                    class="other-disk-progress__fill"
+                    [style.width.%]="disk.usedPercent"
+                  ></div>
+                </div>
+
+                <div class="other-disk-card__stats">
+                  <span>{{ formatBytes(disk.used) }} usados</span>
+                  <span>{{ formatBytes(disk.available) }} libres</span>
+                  <span>{{ formatBytes(disk.size) }} total</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article #visualCard class="visual-card visual-card--network">
+          <div class="visual-card__header">
+            <div>
+              <span class="monitor-section-kicker">
+                <span></span>
+                Red
+              </span>
+
+              <h2 class="visual-card__title">Resumen de red</h2>
+            </div>
+
+            <span class="visual-card__badge">RX / TX</span>
+          </div>
+
+          <div class="network-summary">
+            <div class="network-summary__item">
+              <span class="network-summary__label">Descarga total</span>
+              <span class="network-summary__value">
+                {{ formatBytesPerSec(getTotalRxBytesPerSec()) }}
+              </span>
+            </div>
+
+            <div class="network-summary__item">
+              <span class="network-summary__label">Subida total</span>
+              <span class="network-summary__value">
+                {{ formatBytesPerSec(getTotalTxBytesPerSec()) }}
+              </span>
+            </div>
+
+            <div class="network-summary__item network-summary__item--full">
+              <span class="network-summary__label">Tráfico total</span>
+              <span class="network-summary__value">
+                {{ formatBytesPerSec(getTotalNetworkBytesPerSec()) }}
+              </span>
+            </div>
+          </div>
+
+          <div
+            class="interfaces-card"
+            *ngIf="m.networkInterfaces.length && m.networkInterfaces.length > 0"
+          >
+            <div class="interfaces-card__header">
+              <h3 class="interfaces-card__title">Interfaces del equipo</h3>
+              <span class="interfaces-card__count">
+                {{ m.networkInterfaces.length }}
+              </span>
+            </div>
+
+            <div class="interfaces-list">
+              <div
+                #interfaceCard
+                class="interface-item"
+                [class.interface-item--active]="isInterfaceActive(iface.iface)"
+                [class.interface-item--lvl1]="getInterfaceActivityLevel(iface.iface) === 1"
+                [class.interface-item--lvl2]="getInterfaceActivityLevel(iface.iface) === 2"
+                [class.interface-item--lvl3]="getInterfaceActivityLevel(iface.iface) === 3"
+                *ngFor="let iface of m.networkInterfaces"
+              >
+                <div class="interface-item__top">
+                  <span class="interface-item__name">{{ iface.iface }}</span>
+
+                  <div class="interface-item__badges">
+                    <span
+                      class="interface-item__badge interface-item__badge--traffic"
+                      *ngIf="isInterfaceActive(iface.iface)"
+                    >
+                      Tráfico
+                    </span>
+
+                    <span
+                      class="interface-item__badge"
+                      *ngIf="iface.ipAddress === m.primaryIpAddress && iface.macAddress === m.primaryMacAddress"
+                    >
+                      Principal
+                    </span>
+                  </div>
+                </div>
+
+                <div class="interface-item__grid">
+                  <div class="interface-item__field">
+                    <span class="interface-item__label">IP</span>
+                    <span class="interface-item__value interface-item__value--mono">
+                      {{ iface.ipAddress || '—' }}
+                    </span>
+                  </div>
+
+                  <div class="interface-item__field">
+                    <span class="interface-item__label">MAC</span>
+                    <span class="interface-item__value interface-item__value--mono">
+                      {{ iface.macAddress || '—' }}
+                    </span>
+                  </div>
+                </div>
+
+                <div class="interface-traffic">
+                  <div class="interface-traffic__item">
+                    <span class="interface-traffic__label">RX</span>
+                    <span class="interface-traffic__value">
+                      {{ formatBytesPerSec(getInterfaceRxBytesPerSec(iface.iface)) }}
+                    </span>
+                  </div>
+
+                  <div class="interface-traffic__item">
+                    <span class="interface-traffic__label">TX</span>
+                    <span class="interface-traffic__value">
+                      {{ formatBytesPerSec(getInterfaceTxBytesPerSec(iface.iface)) }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+    </div>
+
+    <ng-template #loadingTpl>
+      <section class="monitor-loading" *ngIf="!errorMessage">
+        <span class="monitor-loading__pulse"></span>
+        <strong>Conectando con el servicio de monitorización...</strong>
+      </section>
+    </ng-template>
+  </div>
+</div>

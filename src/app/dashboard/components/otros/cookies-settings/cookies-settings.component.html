@@ -1,0 +1,182 @@
+<div class="legal-page" #pageRoot>
+  <div class="legal-bg legal-bg--grid"></div>
+  <div class="legal-bg-orb legal-bg-orb--green"></div>
+  <div class="legal-bg-orb legal-bg-orb--blue"></div>
+  <div class="legal-bg-orb legal-bg-orb--purple"></div>
+
+  <div class="legal-container legal-container--cookies">
+
+    <div class="legal-hero" #heroBlock>
+      <span class="legal-kicker">
+        <span></span>
+        Centro de privacidad
+      </span>
+
+      <h1 class="legal-title">Preferencias de cookies</h1>
+
+      <p class="legal-subtitle">
+        Última actualización: {{ lastUpdate }}
+      </p>
+    </div>
+
+    <div class="legal-card legal-card--intro" #introCard>
+      <div class="legal-card__shine"></div>
+
+      <p>
+        En <strong>{{ appName }}</strong> utilizamos cookies y tecnologías similares para poder
+        mantener tu sesión, proteger formularios y determinadas acciones mediante verificación
+        de seguridad, y mejorar el sitio con métricas de uso si en el futuro activamos analítica.
+      </p>
+
+      <p>
+        Puedes decidir si quieres que usemos cookies de <strong>analítica</strong>.
+        Ten en cuenta que ciertas cookies son <strong>estrictamente necesarias</strong> para que
+        la aplicación funcione y no se pueden desactivar.
+      </p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="savePrefs()">
+      <div class="legal-sections">
+
+        <section class="legal-card legal-section-card" #sectionCard>
+          <div class="legal-card__shine"></div>
+
+          <div class="legal-section-card__header">
+            <div>
+              <span class="legal-section-eyebrow">Base segura</span>
+              <h2>Cookies esenciales</h2>
+            </div>
+
+            <span class="legal-pill legal-pill--required">Siempre activas</span>
+          </div>
+
+          <p>
+            Son necesarias para que {{ appName }} funcione de forma segura:
+          </p>
+
+          <ul>
+            <li>Mantener tu sesión iniciada de forma segura mediante cookies de autenticación.</li>
+            <li>Proteger las peticiones frente a ataques CSRF.</li>
+          </ul>
+
+          <p class="legal-note">
+            Sin estas cookies no podrías iniciar sesión ni utilizar funcionalidades privadas o protegidas.
+          </p>
+
+          <div class="legal-table">
+            <div class="legal-table__row legal-table__row--header">
+              <span>Nombre</span>
+              <span>Finalidad</span>
+            </div>
+
+            <div class="legal-table__row">
+              <span><code>auth_token</code></span>
+              <span>Identificar de forma segura tu sesión de usuario.</span>
+            </div>
+
+            <div class="legal-table__row">
+              <span><code>csrf_token</code></span>
+              <span>Proteger formularios y peticiones frente a ataques CSRF.</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="legal-card legal-section-card" #sectionCard>
+          <div class="legal-card__shine"></div>
+
+          <div class="legal-section-card__header">
+            <div>
+              <span class="legal-section-eyebrow">Protección activa</span>
+              <h2>Cookies funcionales / seguridad</h2>
+            </div>
+
+            <label class="legal-switch" aria-label="Activar cookies funcionales">
+              <input type="checkbox" formControlName="functional" />
+              <span class="legal-slider"></span>
+            </label>
+          </div>
+
+          <p>
+            Este tipo de cookies se utilizan para mejorar la seguridad y la experiencia
+            de uso en formularios, como el de contacto, donde usamos un servicio de verificación
+            de <strong>Google reCAPTCHA</strong> para evitar envíos automáticos de bots.
+          </p>
+
+          <p>
+            Google actúa como proveedor técnico y procesa estos datos únicamente con fines
+            de seguridad y protección del sitio.
+          </p>
+
+          <p class="legal-note">
+            Si desactivas estas cookies puede que algunos formularios no funcionen correctamente
+            o dejen de estar protegidos frente a abusos.
+          </p>
+
+          <div class="legal-table">
+            <div class="legal-table__row legal-table__row--header">
+              <span>Proveedor</span>
+              <span>Uso principal</span>
+            </div>
+
+            <div class="legal-table__row">
+              <span>Google reCAPTCHA</span>
+              <span>Verificar que el usuario es humano antes de enviar ciertos formularios.</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="legal-card legal-section-card" #sectionCard>
+          <div class="legal-card__shine"></div>
+
+          <div class="legal-section-card__header">
+            <div>
+              <span class="legal-section-eyebrow">Mejora continua</span>
+              <h2>Cookies de analítica</h2>
+            </div>
+
+            <label class="legal-switch" aria-label="Activar cookies de analítica">
+              <input type="checkbox" formControlName="analytics" />
+              <span class="legal-slider"></span>
+            </label>
+          </div>
+
+          <p>
+            Estas cookies se utilizarán para recopilar información agregada sobre el uso de
+            <strong>{{ appName }}</strong> como páginas más visitadas, navegación general,
+            errores frecuentes o rendimiento.
+          </p>
+
+          <p class="legal-note">
+            Actualmente la analítica puede no estar activa o encontrarse en fase de preparación,
+            pero este ajuste se respetará cuando se habilite.
+          </p>
+        </section>
+
+      </div>
+
+      <div class="legal-actions" #actionsBlock>
+        <button type="submit" class="legal-btn legal-btn--primary">
+          <span>Guardar preferencias</span>
+        </button>
+      </div>
+    </form>
+
+    <div class="legal-footer" #footerBlock>
+      &copy; {{ currentYear }} {{ appName }} · Gestión de cookies
+    </div>
+  </div>
+</div>
+
+<app-modal
+  [visible]="modalVisible"
+  [mode]="modalMode"
+  [title]="modalTitle"
+  [message]="modalMessage"
+  [confirmText]="modalConfirmText"
+  [cancelText]="modalCancelText"
+  [placeholder]="modalPlaceholder"
+  [(value)]="modalInputValue"
+  [loading]="modalLoading"
+  (confirm)="onModalConfirm()"
+  (cancel)="closeModal()"
+></app-modal>

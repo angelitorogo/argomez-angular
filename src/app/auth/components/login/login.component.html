@@ -1,0 +1,165 @@
+<section #loginPage class="login-page">
+  <div class="login-bg-orb login-bg-orb--green"></div>
+  <div class="login-bg-orb login-bg-orb--blue"></div>
+  <div class="login-bg-orb login-bg-orb--purple"></div>
+
+  <div class="login-shell">
+    <section #loginHero class="login-hero">
+      <div class="login-hero__content">
+        <span class="login-kicker">
+          <span></span>
+          Acceso privado
+        </span>
+
+        <h1 class="login-title">Inicia sesión</h1>
+
+        <p class="login-intro">
+          Accede al panel privado de Argomez para gestionar tus herramientas,
+          proyectos y servicios técnicos desde un entorno seguro.
+        </p>
+
+        <div class="login-meta">
+          <span #loginMeta>Cookies seguras</span>
+          <span #loginMeta>JWT</span>
+          <span #loginMeta>Control de sesión</span>
+        </div>
+      </div>
+
+      <aside #loginSideCard class="login-side-card">
+        <span class="login-side-card__label">ARGOMEZ</span>
+
+        <h2>Portfolio técnico personal</h2>
+
+        <p>
+          Acceso protegido para usuarios autorizados, con autenticación basada
+          en cookies y validación de sesión contra el backend.
+        </p>
+
+        <div class="login-side-card__grid">
+          <div>
+            <strong>01</strong>
+            <span>Login</span>
+          </div>
+
+          <div>
+            <strong>02</strong>
+            <span>Verify</span>
+          </div>
+
+          <div>
+            <strong>03</strong>
+            <span>Dashboard</span>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="login-content">
+      <article #loginCard class="container-login">
+        <app-brand-identity
+          fontSize="2rem"
+          class="navbar-brand-identity"
+        ></app-brand-identity>
+
+        <div class="login-card-header">
+          <span class="login-card-kicker">Cuenta</span>
+          <h2>Acceso al panel</h2>
+        </div>
+
+        <form [formGroup]="formLogin" (ngSubmit)="submit()" autocomplete="off">
+          <div #loginField class="form-group">
+            <label for="email">Correo electrónico</label>
+
+            <input
+              id="email"
+              type="email"
+              formControlName="email"
+              name="email"
+              placeholder="nombre@correo.com"
+              [class.input-invalid]="isInvalid('email', 'required') || isInvalid('email', 'email')"
+            />
+
+            <p class="field-error" *ngIf="isInvalid('email', 'required')">
+              El correo es obligatorio.
+            </p>
+
+            <p class="field-error" *ngIf="isInvalid('email', 'email')">
+              El correo no es válido.
+            </p>
+          </div>
+
+          <div #loginField class="form-group">
+            <label for="password">Contraseña</label>
+
+            <input
+              id="password"
+              type="password"
+              formControlName="password"
+              name="password"
+              placeholder="Tu contraseña"
+              [class.input-invalid]="isInvalid('password', 'required')"
+            />
+
+            <p class="field-error" *ngIf="isInvalid('password', 'required')">
+              La contraseña es obligatoria.
+            </p>
+          </div>
+
+          <button type="submit" class="btn login-btn" [disabled]="formLogin.invalid">
+            Acceder
+            <span>→</span>
+          </button>
+
+          <div class="form-text">
+            <p>
+              Si aún no tienes una cuenta, regístrate
+              <a [routerLink]="['/auth/register']">aquí</a>
+            </p>
+          </div>
+        </form>
+      </article>
+
+      <aside class="login-info-panel">
+        <div class="login-info-card login-info-card--green">
+          <span>01</span>
+          <strong>Sesión protegida</strong>
+          <p>La autenticación se gestiona mediante cookies seguras y verificación posterior.</p>
+        </div>
+
+        <div class="login-info-card login-info-card--blue">
+          <span>02</span>
+          <strong>Redirección inteligente</strong>
+          <p>Si venías desde una ruta protegida, volverás automáticamente a ella tras iniciar sesión.</p>
+        </div>
+
+        <div class="login-info-card login-info-card--purple">
+          <span>03</span>
+          <strong>Panel privado</strong>
+          <p>Acceso al dashboard, herramientas y secciones privadas del ecosistema Argomez.</p>
+        </div>
+      </aside>
+    </section>
+  </div>
+</section>
+
+<div class="modal-backdrop" *ngIf="showErrorModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Ha ocurrido un problema</h2>
+
+      <button type="button" class="close-btn" (click)="closeErrorModal()">
+        &times;
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <p>{{ errorMessage }}</p>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn-modal" (click)="closeErrorModal()">
+        Aceptar
+      </button>
+    </div>
+  </div>
+</div>

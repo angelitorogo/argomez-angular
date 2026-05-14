@@ -1,0 +1,19 @@
+<div class="dashboard-layout hero">
+  <!-- NAVBAR -->
+  <app-navbar
+    [isAuthenticated]="isAuthenticated"
+    [userName]="userName"
+    [userImage]="userImage"
+    [userRole]="userRole"
+  ></app-navbar>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="dashboard-main">
+    <div class="contenedor">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <app-footer></app-footer>
+</div>

@@ -1,0 +1,505 @@
+<nav
+  #navbarRoot
+  class="navbar"
+  [class.navbar--compact]="isCompact"
+>
+  <div class="navbar__edge"></div>
+
+  <div class="navbar-container">
+
+    <button class="legal-brand nav-animate" type="button" (click)="onFakeNav('inicio')">
+      <app-brand-identity
+        fontSize="2rem"
+        class="navbar-brand-identity navbar-brand-identity--mobile-end"
+      ></app-brand-identity>
+    </button>
+
+    <div class="desktop-nav nav-animate">
+      <ul class="nav-links">
+
+        <li>
+          <button class="nav-link" type="button" (click)="onFakeNav('inicio')">
+            Inicio
+          </button>
+        </li>
+
+        <li class="dropdown">
+          <button
+            class="nav-link with-arrow"
+            type="button"
+            (click)="toggleProductsMenu($event)"
+          >
+            Proyectos
+            <span class="arrow" [class.rotate]="productsMenuOpen">▾</span>
+          </button>
+
+          <div class="dropdown-menu mega-menu" *ngIf="productsMenuOpen">
+
+            <div class="mega-column">
+              <span class="mega-title">Perfil</span>
+
+              <button type="button" (click)="onFakeNav('about-me')">
+                Sobre mi
+              </button>
+
+              <button type="button" (click)="onFakeNav('portfolio')">
+                Portfolio
+              </button>
+
+              <button type="button" (click)="onFakeNav('herramientas')">
+                Herramientas propias
+              </button>
+            </div>
+
+            <div class="mega-column">
+              <span class="mega-title">Proyectos</span>
+
+              <button type="button" (click)="onFakeNav('lddc')">
+                La Dama del Cancho
+              </button>
+
+              <button type="button" (click)="onFakeNav('sala2')">
+                Sala2
+              </button>
+
+              <button type="button" (click)="onFakeNav('meteo-weather')">
+                MeteoWeather
+              </button>
+            </div>
+
+            <div class="mega-column">
+              <span class="mega-title">Detalle herramientas</span>
+
+              <button type="button" (click)="onFakeNav('tool-cameras')">
+                Cámaras
+              </button>
+
+              <button type="button" (click)="onFakeNav('tool-filesystem')">
+                Filesystem
+              </button>
+
+              <button type="button" (click)="onFakeNav('tool-monitoring')">
+                Monitorización
+              </button>
+            </div>
+
+            <div class="mega-column highlight">
+              <span class="mega-title">Destacado</span>
+
+              <p>
+                Más de 20 años en IT, ahora aplicando tecnologías modernas
+                en proyectos propios de desarrollo web y arquitectura
+                de servicios.
+              </p>
+            </div>
+
+          </div>
+        </li>
+
+        <li class="dropdown">
+          <button
+            class="nav-link with-arrow"
+            type="button"
+            (click)="toggleResourcesMenu($event)"
+          >
+            Herramientas
+            <span class="arrow" [class.rotate]="resourcesMenuOpen">▾</span>
+          </button>
+
+          <div class="dropdown-menu tools-menu dropdown-panel" *ngIf="resourcesMenuOpen">
+            <div class="dropdown-panel-header">
+              <span class="dropdown-panel-kicker">Servicios</span>
+              <span class="dropdown-panel-status">● Activo</span>
+            </div>
+
+            <button type="button" (click)="onFakeNav('monitor')">
+              <span>Monitorización</span>
+
+            </button>
+
+            <button type="button" (click)="onFakeNav('camaras')">
+              <span>Cámaras</span>
+            </button>
+
+            <button type="button" (click)="onFakeNav('file-system')">
+              <span>Datos</span>
+            </button>
+          </div>
+        </li>
+
+        <li>
+          <button class="nav-link" type="button" (click)="onFakeNav('contacto')">
+            Contacto
+          </button>
+        </li>
+
+      </ul>
+    </div>
+
+    <div class="desktop-actions nav-animate">
+
+      <ng-container *ngIf="!isAuthenticated; else loggedDesktop">
+
+        <button
+          class="btn btn-ghost"
+          type="button"
+          (click)="onLogin()"
+        >
+          Login
+        </button>
+
+        <button
+          class="btn btn-primary"
+          type="button"
+          (click)="onRegister()"
+        >
+          Registro
+        </button>
+
+      </ng-container>
+
+      <ng-template #loggedDesktop>
+
+        <div class="profile-wrapper">
+
+          <button
+            class="profile-button"
+            type="button"
+            (click)="toggleProfileMenu($event)"
+          >
+
+            <div class="avatar">
+
+              <img
+                *ngIf="userImage; else fallbackAvatar"
+                [src]="userImage"
+                alt="avatar usuario"
+              />
+
+              <ng-template #fallbackAvatar>
+                <span>{{ getUserInitial() }}</span>
+              </ng-template>
+
+            </div>
+
+            <div class="profile-info">
+              <span class="profile-name">{{ userName }}</span>
+              <span class="profile-status">Conectado</span>
+            </div>
+
+            <span class="arrow" [class.rotate]="profileMenuOpen">▾</span>
+
+          </button>
+
+          <div class="dropdown-menu profile-menu dropdown-panel" *ngIf="profileMenuOpen">
+            <div class="dropdown-panel-header">
+              <span class="dropdown-panel-kicker">Cuenta</span>
+              <span class="dropdown-panel-status">● Online</span>
+            </div>
+
+            <button type="button" (click)="onFakeNav('perfil')">
+              <span>Mi perfil</span>
+            </button>
+
+            <button type="button" (click)="onFakeNav('ajustes')">
+              <span>Ajustes</span>
+            </button>
+
+            <button type="button" (click)="onFakeNav('actividad')">
+              <span>Actividad</span>
+            </button>
+
+            <button
+              type="button"
+              (click)="onFakeNav('control-center')"
+              *ngIf="userRole === 'ADMIN'"
+            >
+              <span>Centro de control</span>
+            </button>
+
+            <hr />
+
+            <button
+              type="button"
+              class="danger"
+              (click)="onLogout()"
+            >
+              <span>Logout</span>
+            </button>
+          </div>
+
+        </div>
+
+      </ng-template>
+
+    </div>
+
+    <div class="mobile-quick-actions nav-animate">
+
+      <button
+        class="mobile-toggle"
+        type="button"
+        (click)="toggleMobileMenu()"
+        aria-label="Abrir menú"
+      >
+        <span [class.open]="mobileMenuOpen"></span>
+        <span [class.open]="mobileMenuOpen"></span>
+        <span [class.open]="mobileMenuOpen"></span>
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- OVERLAY -->
+  <div
+    class="mobile-overlay"
+    *ngIf="mobileMenuOpen"
+    (click)="toggleMobileMenu()"
+  ></div>
+
+  <!-- SIDEPANEL -->
+  <aside
+    class="mobile-panel"
+    [class.mobile-panel--open]="mobileMenuOpen"
+  >
+
+    <div class="mobile-panel__header">
+
+      <app-brand-identity
+        fontSize="1.2rem"
+        class="mobile-brand"
+      ></app-brand-identity>
+
+      <button
+        class="mobile-close"
+        type="button"
+        (click)="toggleMobileMenu()"
+      >
+        ✕
+      </button>
+
+    </div>
+
+    <div class="mobile-panel__content">
+
+      <div class="mobile-section">
+
+        <button
+          type="button"
+          class="mobile-link"
+          (click)="onFakeNav('inicio')"
+        >
+          Inicio
+        </button>
+
+        <div class="mobile-group">
+
+          <button
+            type="button"
+            class="mobile-link group-toggle"
+            (click)="toggleProductsMenu($event)"
+          >
+            Proyectos
+            <span class="arrow" [class.rotate]="productsMenuOpen">▾</span>
+          </button>
+
+          <div class="mobile-submenu mobile-submenu--grouped" *ngIf="productsMenuOpen">
+
+            <div class="mobile-submenu-group">
+              <span class="mobile-submenu-title">Perfil</span>
+
+              <button type="button" (click)="onFakeNav('about-me')">
+                Sobre mi
+              </button>
+
+              <button type="button" (click)="onFakeNav('portfolio')">
+                Portfolio
+              </button>
+
+              <button type="button" (click)="onFakeNav('herramientas')">
+                Herramientas propias
+              </button>
+            </div>
+
+            <div class="mobile-submenu-group">
+              <span class="mobile-submenu-title">Proyectos</span>
+
+              <button type="button" (click)="onFakeNav('lddc')">
+                La Dama del Cancho
+              </button>
+
+              <button type="button" (click)="onFakeNav('sala2')">
+                Sala2
+              </button>
+
+              <button type="button" (click)="onFakeNav('meteo-weather')">
+                MeteoWeather
+              </button>
+            </div>
+
+            <div class="mobile-submenu-group">
+              <span class="mobile-submenu-title">Detalle herramientas</span>
+
+              <button type="button" (click)="onFakeNav('tool-cameras')">
+                Cámaras
+              </button>
+
+              <button type="button" (click)="onFakeNav('tool-filesystem')">
+                Filesystem
+              </button>
+
+              <button type="button" (click)="onFakeNav('tool-monitoring')">
+                Monitorización
+              </button>
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="mobile-group">
+
+          <button
+            type="button"
+            class="mobile-link group-toggle"
+            (click)="toggleResourcesMenu($event)"
+          >
+            Herramientas
+            <span class="arrow" [class.rotate]="resourcesMenuOpen">▾</span>
+          </button>
+
+          <div class="mobile-submenu" *ngIf="resourcesMenuOpen">
+
+            <span class="mobile-submenu-title">Servicios</span>
+
+            <button type="button" (click)="onFakeNav('monitor')">
+              Monitorización
+            </button>
+
+            <button type="button" (click)="onFakeNav('camaras')">
+              Cámaras
+            </button>
+
+            <button type="button" (click)="onFakeNav('file-system')">
+              Datos
+            </button>
+
+          </div>
+
+        </div>
+
+        <button
+          type="button"
+          class="mobile-link"
+          (click)="onFakeNav('contacto')"
+        >
+          Contacto
+        </button>
+
+      </div>
+
+      <div class="mobile-divider"></div>
+
+      <div
+        class="mobile-auth-zone"
+        *ngIf="!isAuthenticated; else loggedMobile"
+      >
+
+        <div class="mobile-auth-buttons">
+
+          <button
+            class="btn btn-ghost btn-block"
+            type="button"
+            (click)="onLogin()"
+          >
+            Login
+          </button>
+
+          <button
+            class="btn btn-primary btn-block"
+            type="button"
+            (click)="onRegister()"
+          >
+            Registro
+          </button>
+
+        </div>
+
+      </div>
+
+      <ng-template #loggedMobile>
+
+        <div class="mobile-user-group">
+
+          <button
+            type="button"
+            class="mobile-user-card mobile-user-card--button"
+            (click)="toggleMobileUserMenu($event)"
+          >
+            <div class="avatar large">
+              <img
+                *ngIf="userImage; else mobileFallbackAvatar"
+                [src]="userImage"
+                alt="avatar usuario"
+              />
+
+              <ng-template #mobileFallbackAvatar>
+                <span>{{ getUserInitial() }}</span>
+              </ng-template>
+            </div>
+
+            <div class="mobile-user-info">
+              <span class="profile-name">{{ userName }}</span>
+              <span class="profile-status">Sesión activa</span>
+            </div>
+
+            <span class="arrow" [class.rotate]="mobileUserMenuOpen">▾</span>
+          </button>
+
+          <div class="mobile-submenu" *ngIf="mobileUserMenuOpen">
+
+            <span class="mobile-submenu-title">Cuenta</span>
+
+
+            <button type="button" (click)="onFakeNav('perfil')">
+              Mi perfil
+            </button>
+
+            <button type="button" (click)="onFakeNav('ajustes')">
+              Ajustes
+            </button>
+
+            <button type="button" (click)="onFakeNav('actividad')">
+              Actividad
+            </button>
+
+            <button
+              type="button"
+              (click)="onFakeNav('control-center')"
+              *ngIf="userRole === 'ADMIN'"
+            >
+              Centro de control
+            </button>
+
+          </div>
+
+        </div>
+
+        <div class="mobile-logout-zone">
+          <button
+            class="btn btn-danger btn-block"
+            type="button"
+            (click)="onLogout()"
+          >
+            Logout
+          </button>
+        </div>
+
+      </ng-template>
+
+    </div>
+
+  </aside>
+
+</nav>

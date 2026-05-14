@@ -1,0 +1,44 @@
+
+<div
+  class="custom-select"
+  [class.is-open]="isOpen"
+  [class.is-disabled]="disabled"
+  tabindex="0"
+  role="combobox"
+  [attr.aria-expanded]="isOpen"
+  aria-haspopup="listbox"
+>
+  <button
+    type="button"
+    class="custom-select-trigger"
+    [disabled]="disabled"
+    (click)="toggleDropdown()"
+  >
+    <span class="custom-select-value">
+      {{ displayLabel }}
+    </span>
+
+    <span class="custom-select-arrow" aria-hidden="true"></span>
+  </button>
+
+  <div class="custom-select-dropdown" *ngIf="isOpen">
+    <div class="custom-select-options" role="listbox">
+      <button
+        type="button"
+        class="custom-select-option"
+        *ngFor="let option of computedOptions; let i = index; trackBy: trackByOption"
+        [class.is-selected]="isSelected(option)"
+        [class.is-highlighted]="highlightedIndex === i"
+        (click)="selectOption(option)"
+        role="option"
+        [attr.aria-selected]="isSelected(option)"
+      >
+        <span class="custom-select-option-label">{{ option.label }}</span>
+
+        <span class="custom-select-check" *ngIf="isSelected(option)">
+          ✓
+        </span>
+      </button>
+    </div>
+  </div>
+</div>
